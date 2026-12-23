@@ -247,6 +247,16 @@ button:active {
   background: rgba(255, 143, 177, 0.16);
 }
 
+.pole.is-invalid {
+  animation: pole-shake 180ms ease-in-out;
+}
+
+@keyframes pole-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
 .table-label {
   color: var(--muted);
   font-size: 0.95rem;
