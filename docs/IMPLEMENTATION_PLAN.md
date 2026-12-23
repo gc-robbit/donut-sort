@@ -319,7 +319,32 @@ A playable web game (mobile + desktop) with:
 
 ---
 
-## Milestone 10 — Path from prototype to full MVP (50 levels)
+## Milestone 10 — Deploy to GitHub Pages (initial hosting)
+
+**Goal:** publish the playable build to GitHub Pages so it can be opened/shareable on mobile and desktop.
+
+### Decisions to confirm at deploy time
+- **Site scope:** repo/project site vs custom domain (assume project site initially)
+- **Deploy method:** GitHub Actions workflow vs manual `gh-pages` branch publish
+  - Actions workflow is lowest-friction long-term, but requires pushing `.github/workflows/` (note: HTTPS pushes with workflow files may be blocked if the `gh` OAuth token lacks `workflow` scope; SSH pushes work)
+  - Manual branch publish avoids workflow-file permission issues
+
+### Tasks
+- [ ] Set Vite `base` appropriately for project-site hosting (e.g. `base: '/a-simple-puzzler/'`) so asset URLs resolve.
+- [ ] Confirm GitHub repo remote and Pages settings (source: `gh-pages` branch or GitHub Actions).
+- [ ] Choose deploy flow:
+  - **Option A (Actions):** add `.github/workflows/deploy.yml` to build with `npm ci && npm run build` and deploy `dist/` via `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`.
+  - **Option B (manual):** add `gh-pages` dev dependency + `deploy` script (`npm run build && gh-pages -d dist`) and publish `dist/` to `gh-pages` branch.
+- [ ] Verify deployed URL loads cleanly on desktop and mobile.
+- [ ] Check relative/absolute asset paths, favicon/title, and no console errors.
+
+### Acceptance
+- Prototype is reachable at the GitHub Pages URL (e.g. `https://<user>.github.io/a-simple-puzzler/`).
+- Assets load and gameplay works on mobile + desktop after deploy.
+
+---
+
+## Milestone 11 — Path from prototype to full MVP (50 levels)
 
 **Goal:** scale safely after prototype validates the feel.
 
@@ -348,6 +373,7 @@ A playable web game (mobile + desktop) with:
 5. **Milestone 6** clear/chomp animation
 6. **Milestone 7** retry/levels/progress
 7. **Milestone 8–9** QA + tune prototype levels
+8. **Milestone 10** deploy prototype to GitHub Pages
 
 This gets a playable prototype early, before investing in polish.
 
@@ -373,4 +399,5 @@ This gets a playable prototype early, before investing in polish.
 - [ ] No legal moves => stuck UI with retry
 - [ ] Progress persists locally
 - [ ] Works on mobile + desktop layouts
+- [ ] Deployed to GitHub Pages and reachable on mobile + desktop
 - [ ] No undo/timer/move counter/audio (by design)
