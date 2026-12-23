@@ -1,0 +1,38 @@
+/** Identifies a donut variety (color/type). */
+export type DonutType = number;
+
+/** Donuts on a single pole, ordered bottom -> top. */
+export type Pole = readonly DonutType[];
+
+export interface LevelDef {
+  readonly id: string;
+  readonly capacity: number;
+  readonly poles: readonly Pole[];
+}
+
+export interface BoardState {
+  readonly capacity: number;
+  /** Active poles only; completed poles are removed. */
+  readonly poles: readonly Pole[];
+}
+
+export interface TopRun {
+  readonly type: DonutType;
+  readonly count: number;
+}
+
+export interface Pour {
+  readonly from: number;
+  readonly to: number;
+  readonly count: number;
+}
+
+export type GameStatus = 'playing' | 'won' | 'stuck';
+
+export interface MoveResult {
+  readonly state: BoardState;
+  readonly pour: Pour;
+  /** Indexes of poles cleared/removed during this move, at their pre-clear positions. */
+  readonly clearedPoles: readonly number[];
+  readonly status: GameStatus;
+}

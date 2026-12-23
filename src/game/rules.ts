@@ -1,0 +1,107 @@
+import type { BoardState, Pole, Pour, TopRun } from './types';
+
+/** Return the contiguous same-type run at the top of a pole. */
+export function getTopRun(pole: Pole): TopRun | null {
+  if (pole.length === 0) return null;
+
+  const type = pole[pole.length - 1];
+  let count = 1;
+  for (let i = pole.length - 2; i >= 0 && pole[i] === type; i--) {
+    count++;
+  }
+  return { type, count };
+}
+
+/** Number of donuts that can be poured from `from` to `to` under pour-what-fits. */
+export function getPourCount(state: BoardState, from: number, to: number): number {
+  return canPour(state, from, to) ? computePourCount(state, from, to) : 0;
+}
+
+/** Whether a legal pour exists from `from` to `to`. */
+export function canPour(state: BoardState, from: number, to: number): boolean {
+  return computePourCount(state, from, to) > 0;
+}
+
+function computePourCount(state: BoardState, from: number, to: number): number {
+  if (from === to) return 0;
+
+  const source = state.poles[from];
+  const destination = state.poles[to];
+  if (!source || !destination) return 0;
+
+  const run = getTopRun(source);
+  if (!run) return 0;
+  if (destination.length >= state.capacity) return 0;
+  if (destination.length > 0 && destination[destination.length - 1] !== run.type) return 0;
+
+  return Math.min(run.count, state.capacity - destination.length);
+}
+
+/** Apply a legal pour, returning a new immutable board state and the pour details. */
+export function applyPour(state: BoardState, from: number, to: number): {
+  state: BoardState;
+  pour: Pour;
+} {
+  const count = getPourCount(state, from, to);
+  if (count === 0) {
+    throw new Error(`Illegal pour from pole ${from} to pole ${to}`);
+  }
+
+  const source = state.poles[from];
+  const moving = source.slice(source.length - count);
+
+  const nextPoles = state.poles.map((pole, index) => {
+    if (index === from) return pole.slice(0, pole.length - count);
+    if (index === to) return [...pole, ...moving];
+    return pole;
+  });
+
+  return {
+    state: { ...state, poles: nextPoles },
+    pour: { from, to, count },
+  };
+}
+
+/** A pole is complete when it is full and every donut is the same type. */
+export function isPoleComplete(pole: Pole, capacity: number): boolean {
+  if (pole.length !== capacity || capacity <= 0) return false;
+  const first = pole[0];
+  return pole.every((donut) => donut === first);
+}
+
+/** Remove all completed poles; returns updated state and pre-clear indexes removed. */
+export function clearCompletedPoles(state: BoardState): {
+  state: BoardState;
+  clearedPoles: readonly number[];
+} {
+  const clearedPoles: number[] = [];
+  const remainingPoles: Pole[] = [];
+
+  state.poles.forEach((pole, index) => {
+    if (isPoleComplete(pole, state.capacity)) {
+      clearedPoles.push(index);
+    } else {
+      remainingPoles.push(pole);
+    }
+  });
+
+  return {
+    state: { ...state, poles: remainingPoles },
+    clearedPoles,
+  };
+}
+
+/** Win when all donuts have been cleared (no remaining poles with donuts). */
+export function isWin(state: BoardState): boolean {
+  return state.poles.every((pole) => pole.length === 0);
+}
+
+/** Check whether any legal pour exists on the board. */
+export function hasAnyLegalMove(state: BoardState): boolean {
+  for (let from = 0; from < state.poles.length; from++) {
+    for (let to = 0; to < state.poles.length; to++) {
+      if (canPour(state, from, to)) return true;
+    }
+  }
+  return false;
+}
