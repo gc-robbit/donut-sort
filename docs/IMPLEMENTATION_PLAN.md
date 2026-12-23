@@ -323,23 +323,21 @@ A playable web game (mobile + desktop) with:
 
 **Goal:** publish the playable build to GitHub Pages so it can be opened/shareable on mobile and desktop.
 
-### Decisions to confirm at deploy time
-- **Site scope:** repo/project site vs custom domain (assume project site initially)
-- **Deploy method:** GitHub Actions workflow vs manual `gh-pages` branch publish
-  - Actions workflow is lowest-friction long-term, but requires pushing `.github/workflows/` (note: HTTPS pushes with workflow files may be blocked if the `gh` OAuth token lacks `workflow` scope; SSH pushes work)
-  - Manual branch publish avoids workflow-file permission issues
+### Decisions (made)
+- **Site scope:** project site at `https://gc-robbit.github.io/donut-sort/`
+- **Deploy method:** GitHub Actions workflow (`.github/workflows/deploy.yml`) pushing to `main` via SSH
+  - Note: HTTPS pushes with workflow files may be blocked if the `gh` OAuth token lacks `workflow` scope; SSH pushes work.
 
 ### Tasks
-- [ ] Set Vite `base` appropriately for project-site hosting (e.g. `base: '/a-simple-puzzler/'`) so asset URLs resolve.
-- [ ] Confirm GitHub repo remote and Pages settings (source: `gh-pages` branch or GitHub Actions).
-- [ ] Choose deploy flow:
-  - **Option A (Actions):** add `.github/workflows/deploy.yml` to build with `npm ci && npm run build` and deploy `dist/` via `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`.
-  - **Option B (manual):** add `gh-pages` dev dependency + `deploy` script (`npm run build && gh-pages -d dist`) and publish `dist/` to `gh-pages` branch.
+- [x] Set Vite `base` for production builds to `/donut-sort/` (dev stays at `/`).
+- [x] Add `.github/workflows/deploy.yml` to build with `npm ci && npm run build` and deploy `dist/` via `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`.
+- [x] Add favicon (`public/favicon.svg`) and verify built asset paths are prefixed with `/donut-sort/`.
+- [ ] Enable GitHub Pages in repo Settings → Pages → Build and deployment → Source: GitHub Actions (if not enabled).
 - [ ] Verify deployed URL loads cleanly on desktop and mobile.
 - [ ] Check relative/absolute asset paths, favicon/title, and no console errors.
 
 ### Acceptance
-- Prototype is reachable at the GitHub Pages URL (e.g. `https://<user>.github.io/a-simple-puzzler/`).
+- Prototype is reachable at `https://gc-robbit.github.io/donut-sort/`.
 - Assets load and gameplay works on mobile + desktop after deploy.
 
 ---
