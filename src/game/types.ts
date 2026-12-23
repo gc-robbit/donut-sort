@@ -1,6 +1,9 @@
 /** Identifies a donut variety (color/type). */
 export type DonutType = number;
 
+/** Internal curation band for level pacing (not shown in the MVP UI). */
+export type Difficulty = 'easy' | 'medium' | 'challenge';
+
 /** Donuts on a single pole, ordered bottom -> top. */
 export type Pole = readonly DonutType[];
 
@@ -8,6 +11,7 @@ export interface LevelDef {
   readonly id: string;
   readonly capacity: number;
   readonly poles: readonly Pole[];
+  readonly difficulty?: Difficulty;
 }
 
 export interface BoardState {

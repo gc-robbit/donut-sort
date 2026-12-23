@@ -1,4 +1,4 @@
-import { applyPour, canPour, clearCompletedPoles, getPourCount, hasAnyLegalMove, isWin } from './rules';
+import { applyPour, canPour, clearCompletedPoles, getPourCount, getTopRun, hasAnyLegalMove, isWin } from './rules';
 import type { BoardState, Pour } from './types';
 
 export interface SolveResult {
@@ -17,8 +17,12 @@ export function stateKey(state: BoardState): string {
     .join('|');
 }
 
-/** Breadth-first shortest-path solver (offline curation / level validation). */
-export function solve(state: BoardState, maxStates = 200_000): SolveResult {
+/**
+ * Breadth-first shortest-path solver (offline curation / level validation).
+ * Pass `allowPartialPours = false` to check whether a level can be solved
+ * using only whole top-run moves.
+ */
+export function solve(state: BoardState, maxStates = 200_000, allowPartialPours = true): SolveResult {
   interface Node {
     state: BoardState;
     parent: number;
@@ -50,6 +54,8 @@ export function solve(state: BoardState, maxStates = 200_000): SolveResult {
     for (let from = 0; from < count; from++) {
       for (let to = 0; to < count; to++) {
         if (!canPour(node.state, from, to)) continue;
+        const topRun = getTopRun(node.state.poles[from]);
+        if (!allowPartialPours && topRun && getPourCount(node.state, from, to) !== topRun.count) continue;
 
         const poured = applyPour(node.state, from, to);
         const next = clearCompletedPoles(poured.state).state;
@@ -80,4 +86,47 @@ export function countImmediateTraps(state: BoardState): number {
     }
   }
   return traps;
+}
+
+/**
+ * Explore all reachable states and count moves that would immediately strand
+ * the player (status 'stuck'). Useful for auditing fairness in a no-undo game.
+ */
+export function countReachableTrapMoves(state: BoardState, maxStates = 20_000): {
+  readonly states: number;
+  readonly trapMoves: number;
+  readonly totalMoves: number;
+  readonly exhausted: boolean;
+} {
+  const visited = new Set<string>([stateKey(state)]);
+  const queue = [state];
+  let trapMoves = 0;
+  let totalMoves = 0;
+
+  for (let head = 0; head < queue.length; head++) {
+    if (queue.length > maxStates) {
+      return { states: queue.length, trapMoves, totalMoves, exhausted: false };
+    }
+
+    const current = queue[head];
+    const count = current.poles.length;
+    for (let from = 0; from < count; from++) {
+      for (let to = 0; to < count; to++) {
+        if (getPourCount(current, from, to) === 0) continue;
+        totalMoves++;
+
+        const poured = applyPour(current, from, to);
+        const next = clearCompletedPoles(poured.state).state;
+        if (!isWin(next) && !hasAnyLegalMove(next)) trapMoves++;
+
+        const key = stateKey(next);
+        if (!visited.has(key)) {
+          visited.add(key);
+          queue.push(next);
+        }
+      }
+    }
+  }
+
+  return { states: queue.length, trapMoves, totalMoves, exhausted: true };
 }

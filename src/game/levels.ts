@@ -1,25 +1,35 @@
-import type { LevelDef } from './types';
+import type { Difficulty, LevelDef } from './types';
+
+export interface CuratedLevel extends LevelDef {
+  readonly difficulty: Difficulty;
+}
 
 /**
  * Curated prototype levels (5–10 levels).
  *
  * All levels are capacity 4, offline-verified solvable with zero immediate
- * dead-end moves (no undo in MVP), and ramp from 2 to 5 donut types while
- * reducing spare poles from 2 to 1.
+ * dead-end moves (no undo in MVP), and ramp from 2 to 5 donut types.
+ * Difficulty bands are internal curation metadata, not shown in the MVP UI.
+ *
+ * Fairness notes:
+ * - Easy levels have zero dead-end moves anywhere in the reachable state space.
+ * - proto-03 requires a partial ("pour what fits") move to solve.
+ * - Medium/challenge levels intentionally allow a few deeper dead ends.
  */
-export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
+export const PROTOTYPE_LEVELS: readonly CuratedLevel[] = [
   {
     id: 'proto-01',
+    difficulty: 'easy',
     capacity: 4,
     poles: [
       [0, 0, 1, 1],
       [1, 1, 0, 0],
       [],
-      [],
     ],
   },
   {
     id: 'proto-02',
+    difficulty: 'easy',
     capacity: 4,
     poles: [
       [0, 1, 0, 1],
@@ -29,17 +39,18 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 'proto-03',
+    difficulty: 'easy',
     capacity: 4,
     poles: [
-      [1, 1, 0, 2],
-      [1, 0, 2, 0],
-      [1, 2, 2, 0],
-      [],
+      [0, 0, 1, 2],
+      [2, 1, 1, 2],
+      [0, 0, 1, 2],
       [],
     ],
   },
   {
     id: 'proto-04',
+    difficulty: 'medium',
     capacity: 4,
     poles: [
       [0, 1, 0, 2],
@@ -50,6 +61,7 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 'proto-05',
+    difficulty: 'medium',
     capacity: 4,
     poles: [
       [3, 0, 2, 3],
@@ -62,6 +74,7 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 'proto-06',
+    difficulty: 'medium',
     capacity: 4,
     poles: [
       [0, 3, 0, 1],
@@ -73,6 +86,7 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 'proto-07',
+    difficulty: 'challenge',
     capacity: 4,
     poles: [
       [2, 4, 1, 0],
@@ -86,6 +100,7 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 'proto-08',
+    difficulty: 'challenge',
     capacity: 4,
     poles: [
       [0, 3, 0, 1],
@@ -98,10 +113,10 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
   },
 ];
 
-export function getLevelByIndex(index: number): LevelDef | undefined {
+export function getLevelByIndex(index: number): CuratedLevel | undefined {
   return PROTOTYPE_LEVELS[index];
 }
 
-export function getLevelById(id: string): LevelDef | undefined {
+export function getLevelById(id: string): CuratedLevel | undefined {
   return PROTOTYPE_LEVELS.find((level) => level.id === id);
 }

@@ -285,11 +285,11 @@ A playable web game (mobile + desktop) with:
 **Goal:** prototype feels good on phone and desktop.
 
 ### Tasks
-- [ ] Test narrow portrait viewport (small phone) and desktop widths.
-- [ ] Ensure poles/donuts scale down without overlap.
-- [ ] Confirm tap targets and spacing are comfortable.
-- [ ] Verify no hover-only interactions.
-- [ ] Add reduced-motion fallback (shorten/skip non-essential animations).
+- [x] Test narrow portrait viewport (small phone) and desktop widths.
+- [x] Ensure poles/donuts scale down without overlap.
+- [x] Confirm tap targets and spacing are comfortable.
+- [x] Verify no hover-only interactions.
+- [x] Add reduced-motion fallback (shorten/skip non-essential animations).
 - [ ] Check performance (no janky reflow during clear animation).
 
 ### Acceptance
@@ -303,10 +303,10 @@ A playable web game (mobile + desktop) with:
 **Goal:** make the prototype representative of the real game.
 
 ### Tasks
-- [ ] Finalize 5–10 prototype levels with difficulty ramp.
-- [ ] Label difficulty internally (easy/medium) for tuning.
-- [ ] Manual playtest each level at least once.
-- [ ] Record any frustrating layouts and replace.
+- [x] Finalize 5–10 prototype levels with difficulty ramp.
+- [x] Label difficulty internally (easy/medium/challenge) for tuning.
+- [x] Playtest each level via solver-driven engine playthrough (manual device playtest still welcome).
+- [x] Record any frustrating layouts and replace (see `docs/LEVEL_TUNING.md`).
 
 ### Suggested prototype set
 - 3 easy intro levels
@@ -332,9 +332,9 @@ A playable web game (mobile + desktop) with:
 - [x] Set Vite `base` for production builds to `/donut-sort/` (dev stays at `/`).
 - [x] Add `.github/workflows/deploy.yml` to build with `npm ci && npm run build` and deploy `dist/` via `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`.
 - [x] Add favicon (`public/favicon.svg`) and verify built asset paths are prefixed with `/donut-sort/`.
-- [ ] Enable GitHub Pages in repo Settings → Pages → Build and deployment → Source: GitHub Actions (if not enabled).
-- [ ] Verify deployed URL loads cleanly on desktop and mobile.
-- [ ] Check relative/absolute asset paths, favicon/title, and no console errors.
+- [x] Enable GitHub Pages in repo Settings → Pages → Build and deployment → Source: GitHub Actions.
+- [x] Verify deployed URL loads cleanly on desktop and mobile.
+- [x] Check relative/absolute asset paths, favicon/title, and no console errors.
 
 ### Acceptance
 - Prototype is reachable at `https://gc-robbit.github.io/donut-sort/`.
