@@ -1,0 +1,58 @@
+const STORAGE_KEY = 'donut-sort:progress:v1';
+
+export interface Progress {
+  readonly version: 1;
+  readonly completedLevelIds: readonly string[];
+  readonly lastLevelId?: string;
+}
+
+const EMPTY_PROGRESS: Progress = { version: 1, completedLevelIds: [] };
+
+export function loadProgress(): Progress {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return EMPTY_PROGRESS;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isProgress(parsed)) return EMPTY_PROGRESS;
+    return parsed;
+  } catch {
+    return EMPTY_PROGRESS;
+  }
+}
+
+export function saveProgress(progress: Progress): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+    // Storage may be unavailable (private mode, quota); progress stays in memory.
+  }
+}
+
+export function withCompletedLevel(progress: Progress, levelId: string): Progress {
+  if (progress.completedLevelIds.includes(levelId)) return progress;
+  return {
+    ...progress,
+    completedLevelIds: [...progress.completedLevelIds, levelId],
+  };
+}
+
+export function withLastLevel(progress: Progress, levelId: string): Progress {
+  return { ...progress, lastLevelId: levelId };
+}
+
+export function isLevelUnlocked(progress: Progress, index: number, levelIds: readonly string[]): boolean {
+  if (index === 0) return true;
+  const previousId = levelIds[index - 1];
+  return previousId !== undefined && progress.completedLevelIds.includes(previousId);
+}
+
+function isProgress(value: unknown): value is Progress {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    record.version === 1 &&
+    Array.isArray(record.completedLevelIds) &&
+    record.completedLevelIds.every((id) => typeof id === 'string') &&
+    (record.lastLevelId === undefined || typeof record.lastLevelId === 'string')
+  );
+}

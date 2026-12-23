@@ -5,16 +5,23 @@ import type { BoardState, GameStatus, MoveResult } from '../game/types';
 import { animateClear, animatePour, prefersReducedMotion } from './animations';
 import { renderBoard } from './renderBoard';
 import { renderHud, renderMonster } from './renderHud';
+import { renderOverlay, type OverlayKind } from './renderOverlay';
+import { isLevelUnlocked, loadProgress, saveProgress, withCompletedLevel, withLastLevel } from './storage';
 
 const DEFAULT_MESSAGE = 'Tap a pole, then tap a destination.';
 
 export function mountApp(root: HTMLDivElement): void {
-  let levelIndex = 0;
+  const levelIds = PROTOTYPE_LEVELS.map((level) => level.id);
+  let progress = loadProgress();
+  const savedIndex = PROTOTYPE_LEVELS.findIndex((level) => level.id === progress.lastLevelId);
+  let levelIndex = savedIndex >= 0 ? savedIndex : 0;
+
   let state: BoardState = createGameState(PROTOTYPE_LEVELS[levelIndex]);
   let gameStatus: GameStatus = 'playing';
   let selectedPole: number | null = null;
   let invalidPole: number | null = null;
   let animating = false;
+  let overlay: OverlayKind = 'none';
   let statusMessage = DEFAULT_MESSAGE;
 
   root.innerHTML = `
@@ -25,12 +32,14 @@ export function mountApp(root: HTMLDivElement): void {
         <div id="board-slot"></div>
         <div id="table-slot"></div>
       </section>
+      <div id="overlay-slot"></div>
     </main>
   `;
 
   const hudSlot = root.querySelector<HTMLDivElement>('#hud-slot')!;
   const boardSlot = root.querySelector<HTMLDivElement>('#board-slot')!;
   const tableSlot = root.querySelector<HTMLDivElement>('#table-slot')!;
+  const overlaySlot = root.querySelector<HTMLDivElement>('#overlay-slot')!;
   const statusEl = root.querySelector<HTMLParagraphElement>('#status')!;
   const shell = root.querySelector<HTMLElement>('.game-shell')!;
 
@@ -38,19 +47,49 @@ export function mountApp(root: HTMLDivElement): void {
     hudSlot.innerHTML = renderHud(levelIndex + 1, PROTOTYPE_LEVELS.length, gameStatus);
     boardSlot.innerHTML = renderBoard(state, selectedPole, invalidPole);
     tableSlot.innerHTML = renderMonster();
+    overlaySlot.innerHTML = renderOverlay({
+      kind: overlay,
+      levelIds,
+      completedLevelIds: progress.completedLevelIds,
+      unlockedIndexes: levelIds.map((_, index) => isLevelUnlocked(progress, index, levelIds)),
+      currentLevelIndex: levelIndex,
+      isLastLevel: levelIndex === PROTOTYPE_LEVELS.length - 1,
+    });
     statusEl.textContent = statusMessage;
     setControlsDisabled(animating);
+    bindOverlayButtons();
 
     hudSlot.querySelector<HTMLButtonElement>('#retry-btn')?.addEventListener('click', resetLevel);
     hudSlot.querySelector<HTMLButtonElement>('#levels-btn')?.addEventListener('click', () => {
-      statusMessage = 'Level select will be added with game flow.';
-      statusEl.textContent = statusMessage;
+      overlay = 'levels';
+      render();
     });
   }
 
   function setControlsDisabled(disabled: boolean): void {
     hudSlot.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
       button.disabled = disabled;
+    });
+  }
+
+  function bindOverlayButtons(): void {
+    overlaySlot.querySelector<HTMLButtonElement>('#close-overlay-btn')?.addEventListener('click', () => {
+      overlay = gameStatus === 'won' ? 'win' : gameStatus === 'stuck' ? 'stuck' : 'none';
+      render();
+    });
+    overlaySlot.querySelector<HTMLButtonElement>('#next-btn')?.addEventListener('click', () => {
+      loadLevel(levelIndex + 1);
+    });
+    overlaySlot.querySelector<HTMLButtonElement>('#retry-overlay-btn')?.addEventListener('click', resetLevel);
+    overlaySlot.querySelector<HTMLButtonElement>('#levels-overlay-btn')?.addEventListener('click', () => {
+      overlay = 'levels';
+      render();
+    });
+    overlaySlot.querySelectorAll<HTMLButtonElement>('.level-btn[data-level-index]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.levelIndex);
+        if (isLevelUnlocked(progress, index, levelIds)) loadLevel(index);
+      });
     });
   }
 
@@ -82,14 +121,22 @@ export function mountApp(root: HTMLDivElement): void {
     }
   }
 
-  function resetLevel(): void {
-    if (animating) return;
+  function loadLevel(index: number): void {
+    levelIndex = index;
     state = createGameState(PROTOTYPE_LEVELS[levelIndex]);
     gameStatus = 'playing';
     selectedPole = null;
     invalidPole = null;
+    overlay = 'none';
     statusMessage = DEFAULT_MESSAGE;
+    progress = withLastLevel(progress, PROTOTYPE_LEVELS[levelIndex].id);
+    saveProgress(progress);
     render();
+  }
+
+  function resetLevel(): void {
+    if (animating) return;
+    loadLevel(levelIndex);
   }
 
   async function runMoveAnimation(pouredState: BoardState, result: MoveResult): Promise<void> {
@@ -115,7 +162,7 @@ export function mountApp(root: HTMLDivElement): void {
 
     if (gameStatus !== 'playing') {
       statusMessage = gameStatus === 'won'
-        ? 'Level complete! Retry or choose another level.'
+        ? 'Level complete! Choose Next Level or Retry.'
         : 'No legal moves left — press Retry.';
       statusEl.textContent = statusMessage;
       updateSelectionVisuals();
@@ -173,9 +220,13 @@ export function mountApp(root: HTMLDivElement): void {
     gameStatus = result.status;
 
     if (gameStatus === 'won') {
+      progress = withCompletedLevel(progress, PROTOTYPE_LEVELS[levelIndex].id);
+      saveProgress(progress);
       statusMessage = 'Level complete! The blob monster is happy.';
+      overlay = 'win';
     } else if (gameStatus === 'stuck') {
       statusMessage = 'No legal moves left — press Retry.';
+      overlay = 'stuck';
     } else if (result.clearedPoles.length > 0) {
       statusMessage = 'Chomp! A completed pole was cleared.';
     } else {
@@ -200,5 +251,7 @@ export function mountApp(root: HTMLDivElement): void {
     void handlePoleTap(Number(pole.dataset.poleIndex));
   });
 
+  progress = withLastLevel(progress, PROTOTYPE_LEVELS[levelIndex].id);
+  saveProgress(progress);
   render();
 }
