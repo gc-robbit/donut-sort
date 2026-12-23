@@ -81,6 +81,7 @@ button:active {
 }
 
 .game-shell {
+  position: relative;
   width: min(960px, 100%);
   background: color-mix(in srgb, var(--panel) 82%, white);
   border: 1px solid var(--panel-border);
@@ -245,6 +246,18 @@ button:active {
 
 .pole.is-selected {
   background: rgba(255, 143, 177, 0.16);
+}
+
+.donut-flying,
+.flying-pole {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  margin: 0;
+}
+
+.flying-pole {
+  min-height: 0;
 }
 
 .pole.is-invalid {

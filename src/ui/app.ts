@@ -1,7 +1,8 @@
 import { createGameState, playMove } from '../game/engine';
 import { PROTOTYPE_LEVELS } from '../game/levels';
-import { getPourCount, getTopRun } from '../game/rules';
-import type { BoardState, GameStatus } from '../game/types';
+import { applyPour, getPourCount, getTopRun } from '../game/rules';
+import type { BoardState, GameStatus, MoveResult } from '../game/types';
+import { animateClear, animatePour, prefersReducedMotion } from './animations';
 import { renderBoard } from './renderBoard';
 import { renderHud, renderMonster } from './renderHud';
 
@@ -13,6 +14,7 @@ export function mountApp(root: HTMLDivElement): void {
   let gameStatus: GameStatus = 'playing';
   let selectedPole: number | null = null;
   let invalidPole: number | null = null;
+  let animating = false;
   let statusMessage = DEFAULT_MESSAGE;
 
   root.innerHTML = `
@@ -30,12 +32,14 @@ export function mountApp(root: HTMLDivElement): void {
   const boardSlot = root.querySelector<HTMLDivElement>('#board-slot')!;
   const tableSlot = root.querySelector<HTMLDivElement>('#table-slot')!;
   const statusEl = root.querySelector<HTMLParagraphElement>('#status')!;
+  const shell = root.querySelector<HTMLElement>('.game-shell')!;
 
   function render(): void {
     hudSlot.innerHTML = renderHud(levelIndex + 1, PROTOTYPE_LEVELS.length, gameStatus);
     boardSlot.innerHTML = renderBoard(state, selectedPole, invalidPole);
     tableSlot.innerHTML = renderMonster();
     statusEl.textContent = statusMessage;
+    setControlsDisabled(animating);
 
     hudSlot.querySelector<HTMLButtonElement>('#retry-btn')?.addEventListener('click', resetLevel);
     hudSlot.querySelector<HTMLButtonElement>('#levels-btn')?.addEventListener('click', () => {
@@ -44,7 +48,42 @@ export function mountApp(root: HTMLDivElement): void {
     });
   }
 
+  function setControlsDisabled(disabled: boolean): void {
+    hudSlot.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+      button.disabled = disabled;
+    });
+  }
+
+  /** Update selection/lift/invalid classes in place so CSS transitions can play. */
+  function updateSelectionVisuals(): void {
+    const board = boardSlot.querySelector<HTMLElement>('#board');
+    if (!board) return;
+
+    board.querySelectorAll<HTMLElement>('.pole').forEach((poleEl) => {
+      const index = Number(poleEl.dataset.poleIndex);
+      poleEl.classList.toggle('is-selected', index === selectedPole);
+      poleEl.classList.toggle('is-invalid', index === invalidPole);
+
+      const donuts = Array.from(poleEl.querySelectorAll<HTMLElement>('.donut'));
+      const run = index === selectedPole ? getTopRun(state.poles[index] ?? []) : null;
+      const liftFrom = run ? donuts.length - run.count : donuts.length;
+      donuts.forEach((donut, slot) => {
+        donut.classList.toggle('is-lifted', slot >= liftFrom && run !== null);
+      });
+    });
+
+    if (invalidPole !== null) {
+      const invalidEl = board.querySelector<HTMLElement>(`.pole[data-pole-index="${invalidPole}"]`);
+      if (invalidEl) {
+        invalidEl.classList.remove('is-invalid');
+        void invalidEl.offsetWidth; // restart shake animation
+        invalidEl.classList.add('is-invalid');
+      }
+    }
+  }
+
   function resetLevel(): void {
+    if (animating) return;
     state = createGameState(PROTOTYPE_LEVELS[levelIndex]);
     gameStatus = 'playing';
     selectedPole = null;
@@ -53,7 +92,25 @@ export function mountApp(root: HTMLDivElement): void {
     render();
   }
 
-  function handlePoleTap(index: number): void {
+  async function runMoveAnimation(pouredState: BoardState, result: MoveResult): Promise<void> {
+    if (prefersReducedMotion()) return;
+
+    const board = boardSlot.querySelector<HTMLElement>('#board');
+    const monster = tableSlot.querySelector<HTMLElement>('.monster');
+    if (!board || !monster) return;
+
+    await animatePour(shell, board, result.pour);
+    boardSlot.innerHTML = renderBoard(pouredState, null, null);
+
+    const pouredBoard = boardSlot.querySelector<HTMLElement>('#board');
+    if (!pouredBoard) return;
+    for (const poleIndex of result.clearedPoles) {
+      await animateClear(shell, pouredBoard, poleIndex, monster);
+    }
+  }
+
+  async function handlePoleTap(index: number): Promise<void> {
+    if (animating) return;
     invalidPole = null;
 
     if (gameStatus !== 'playing') {
@@ -61,6 +118,7 @@ export function mountApp(root: HTMLDivElement): void {
         ? 'Level complete! Retry or choose another level.'
         : 'No legal moves left — press Retry.';
       statusEl.textContent = statusMessage;
+      updateSelectionVisuals();
       return;
     }
 
@@ -69,33 +127,50 @@ export function mountApp(root: HTMLDivElement): void {
       if (!run) {
         statusMessage = 'That pole is empty — pick a pole with donuts.';
         statusEl.textContent = statusMessage;
+        updateSelectionVisuals();
         return;
       }
       selectedPole = index;
       statusMessage = `Pole ${index + 1}: ${run.count} donut${run.count === 1 ? '' : 's'} lifted — tap a destination.`;
-      render();
+      statusEl.textContent = statusMessage;
+      updateSelectionVisuals();
       return;
     }
 
     if (selectedPole === index) {
       selectedPole = null;
       statusMessage = DEFAULT_MESSAGE;
-      render();
+      statusEl.textContent = statusMessage;
+      updateSelectionVisuals();
       return;
     }
 
     if (getPourCount(state, selectedPole, index) === 0) {
       invalidPole = index;
       statusMessage = 'Can’t pour there — try an empty pole or a matching top donut.';
-      render();
+      statusEl.textContent = statusMessage;
+      updateSelectionVisuals();
       return;
     }
 
+    const poured = applyPour(state, selectedPole, index);
     const result = playMove(state, selectedPole, index);
-    state = result.state;
-    gameStatus = result.status;
+
     selectedPole = null;
     invalidPole = null;
+    animating = true;
+    setControlsDisabled(true);
+    statusEl.textContent = result.clearedPoles.length > 0 ? 'Chomp!' : 'Pouring…';
+    updateSelectionVisuals();
+
+    try {
+      await runMoveAnimation(poured.state, result);
+    } finally {
+      animating = false;
+    }
+
+    state = result.state;
+    gameStatus = result.status;
 
     if (gameStatus === 'won') {
       statusMessage = 'Level complete! The blob monster is happy.';
@@ -113,7 +188,7 @@ export function mountApp(root: HTMLDivElement): void {
   boardSlot.addEventListener('click', (event) => {
     const pole = (event.target as HTMLElement).closest<HTMLElement>('.pole');
     if (pole?.dataset.poleIndex !== undefined) {
-      handlePoleTap(Number(pole.dataset.poleIndex));
+      void handlePoleTap(Number(pole.dataset.poleIndex));
     }
   });
 
@@ -122,7 +197,7 @@ export function mountApp(root: HTMLDivElement): void {
     const pole = (event.target as HTMLElement).closest<HTMLElement>('.pole');
     if (pole?.dataset.poleIndex === undefined) return;
     event.preventDefault();
-    handlePoleTap(Number(pole.dataset.poleIndex));
+    void handlePoleTap(Number(pole.dataset.poleIndex));
   });
 
   render();
