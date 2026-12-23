@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Silence Node's DEP0040 warning from tooling using the built-in punycode module.
+      NODE_OPTIONS: --no-deprecation
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
