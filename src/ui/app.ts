@@ -1,65 +1,40 @@
-type DemoPole = number[];
-
-const demoPoles: DemoPole[] = [
-  [0, 1, 2, 0],
-  [1, 2, 0, 1],
-  [2, 0, 1, 2],
-  [],
-];
+import { createGameState } from '../game/engine';
+import { PROTOTYPE_LEVELS } from '../game/levels';
+import type { BoardState } from '../game/types';
+import { renderBoard } from './renderBoard';
+import { renderHud, renderMonster, renderStatusMessage } from './renderHud';
 
 export function mountApp(root: HTMLDivElement): void {
-  root.innerHTML = `
-    <main class="app">
-      <header class="hud">
-        <div class="title-wrap">
-          <h1>Donut Sort</h1>
-          <p>Prototype scaffold — tap-to-pour puzzle coming next</p>
-        </div>
-        <div class="controls">
-          <button type="button" id="retry-btn">Retry</button>
-          <button type="button" id="levels-btn">Levels</button>
-        </div>
-      </header>
+  let levelIndex = 0;
+  let state: BoardState = createGameState(PROTOTYPE_LEVELS[levelIndex]);
+  let selectedPole: number | null = null;
+  let statusMessage = 'Board rendering ready — tap-to-pour controls come next.';
 
-      <section class="game-shell" aria-label="Game board">
-        <p class="status" id="status">Scaffold ready. Game rules will be wired in next.</p>
-        <div class="board" id="board" aria-label="Donut poles">
-          ${demoPoles.map((pole, index) => renderPole(pole, index)).join('')}
-        </div>
+  function render(): void {
+    root.innerHTML = `
+      <main class="app">
+        ${renderHud(levelIndex + 1, PROTOTYPE_LEVELS.length, 'playing')}
+        <section class="game-shell" aria-label="Game board">
+          ${renderStatusMessage(statusMessage)}
+          ${renderBoard(state, selectedPole)}
+          ${renderMonster()}
+        </section>
+      </main>
+    `;
 
-        <div class="table" aria-label="Table">
-          <div class="monster" role="img" aria-label="Friendly blob monster placeholder">
-            <div class="monster-eye left"></div>
-            <div class="monster-eye right"></div>
-            <div class="monster-mouth"></div>
-            <div class="monster-body"></div>
-          </div>
-          <div class="table-label">Blob monster placeholder (SVG/CSS) — ready to chomp later</div>
-        </div>
-      </section>
-    </main>
-  `;
+    root.querySelector<HTMLButtonElement>('#retry-btn')?.addEventListener('click', () => {
+      state = createGameState(PROTOTYPE_LEVELS[levelIndex]);
+      selectedPole = null;
+      statusMessage = `Level ${levelIndex + 1} reset.`;
+      render();
+    });
 
-  const status = root.querySelector<HTMLParagraphElement>('#status');
-  root.querySelector<HTMLButtonElement>('#retry-btn')?.addEventListener('click', () => {
-    if (status) status.textContent = 'Retry will reset the current level (not wired yet).';
-  });
-  root.querySelector<HTMLButtonElement>('#levels-btn')?.addEventListener('click', () => {
-    if (status) status.textContent = 'Level select will appear here (not wired yet).';
-  });
-}
+    root.querySelector<HTMLButtonElement>('#levels-btn')?.addEventListener('click', () => {
+      statusMessage = 'Level select will be added with game flow.';
+      const status = root.querySelector<HTMLParagraphElement>('#status');
+      if (status) status.textContent = statusMessage;
+    });
+  }
 
-function renderPole(pole: DemoPole, index: number): string {
-  const donuts = pole
-    .map((color) => `<div class="donut color-${color}" aria-label="Donut color ${color + 1}"></div>`)
-    .join('');
-
-  return `
-    <div class="pole" data-pole-index="${index}">
-      <div class="pole-label">Pole ${index + 1}</div>
-      <div class="pole-stack">
-        ${donuts}
-      </div>
-    </div>
-  `;
+  render();
 }

@@ -169,10 +169,23 @@ button:active {
   border: 2px solid rgba(60, 35, 20, 0.08);
 }
 
+.donut {
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+}
+
+.donut.is-lifted {
+  transform: translateY(-10px);
+  box-shadow: 0 8px 0 rgba(60, 35, 20, 0.12);
+}
+
 .donut.color-0 { background: #ff8fb1; }
 .donut.color-1 { background: #7ec8ff; }
 .donut.color-2 { background: #8fd694; }
 .donut.color-3 { background: #ffd166; }
+.donut.color-4 { background: #b39ddb; }
+.donut.color-5 { background: #ff9f68; }
+.donut.color-6 { background: #4dd0c1; }
+.donut.color-7 { background: #c98a5b; }
 
 .table {
   margin-top: 1rem;
@@ -222,6 +235,16 @@ button:active {
   background: #4a2f3a;
   border-radius: 0 0 24px 24px;
   z-index: 1;
+  transition: height 120ms ease-out, border-radius 120ms ease-out;
+}
+
+.monster.is-chomping .monster-mouth {
+  height: 34px;
+  border-radius: 0 0 40px 40px;
+}
+
+.pole.is-selected {
+  background: rgba(255, 143, 177, 0.16);
 }
 
 .table-label {
