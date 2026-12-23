@@ -120,16 +120,9 @@ button:active {
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  gap: 0.35rem;
   padding: 0.5rem 0.25rem 0;
   border-radius: 16px;
   background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0));
-}
-
-.pole-label {
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin-bottom: 0.25rem;
 }
 
 .pole-stack {
@@ -392,12 +385,6 @@ button:active {
 
   .pole {
     padding: 0.35rem 0.1rem 0;
-    gap: 0.2rem;
-  }
-
-  .pole-label {
-    font-size: 0.72rem;
-    margin-bottom: 0.1rem;
   }
 
   .pole-stack {

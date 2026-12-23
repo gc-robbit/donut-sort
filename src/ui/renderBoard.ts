@@ -30,7 +30,6 @@ function renderPole(pole: Pole, index: number, liftedRun: TopRun | null, invalid
 
   return `
     <div class="pole${classAttr}" data-pole-index="${index}" role="button" tabindex="0" aria-label="Pole ${index + 1}">
-      <div class="pole-label">Pole ${index + 1}</div>
       <div class="pole-stack">
         ${donuts}
       </div>

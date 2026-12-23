@@ -178,7 +178,7 @@ export function mountApp(root: HTMLDivElement): void {
         return;
       }
       selectedPole = index;
-      statusMessage = `Pole ${index + 1}: ${run.count} donut${run.count === 1 ? '' : 's'} lifted — tap a destination.`;
+      statusMessage = `${run.count} donut${run.count === 1 ? '' : 's'} lifted — tap a destination.`;
       statusEl.textContent = statusMessage;
       updateSelectionVisuals();
       return;

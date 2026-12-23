@@ -29,4 +29,10 @@ describe('renderBoard responsive columns', () => {
     expect(html).toContain('class="pole is-selected" data-pole-index="0"');
     expect((html.match(/is-lifted/g) ?? []).length).toBe(3);
   });
+
+  it('omits visible pole names while keeping accessible labels', () => {
+    const html = renderBoard({ capacity: 4, poles: [[0], [1]] }, null);
+    expect(html).not.toContain('pole-label');
+    expect(html).toContain('aria-label="Pole 1"');
+  });
 });
