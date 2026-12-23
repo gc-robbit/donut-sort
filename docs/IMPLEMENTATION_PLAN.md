@@ -1,0 +1,376 @@
+# Implementation Plan — Donut Sort Prototype (5–10 Levels)
+
+This plan turns `PLAN.md` into concrete build steps for a first playable prototype (5–10 fixed levels), then a path to the full 50-level MVP.
+
+## Target outcome (prototype)
+
+A playable web game (mobile + desktop) with:
+- 5–10 fixed, solvable levels
+- Donuts-on-sugar-cane-poles board
+- Tap-to-select source pole, tap destination to pour
+- “Pour what fits” rule for contiguous same-color top run
+- Auto-clear completed full same-type poles (immediate)
+- Friendly blob-monster placeholder (SVG/CSS) that “chomps” cleared poles
+- Fail state when no legal moves remain
+- Retry / next level / basic level select
+- Local progress (completed levels)
+- No undo, no timer, no move counter, no audio
+
+---
+
+## Recommended scaffold (Vanilla TS + Vite)
+
+```text
+/ (repo root)
+  PLAN.md
+  docs/
+    IMPLEMENTATION_PLAN.md
+  index.html
+  package.json
+  tsconfig.json
+  vite.config.ts
+  src/
+    main.ts
+    style.css
+    game/
+      types.ts
+      rules.ts
+      engine.ts
+      levels.ts
+      selectors.ts
+      serialize.ts        (optional)
+    ui/
+      app.ts
+      renderBoard.ts
+      renderHud.ts
+      animations.ts
+      input.ts
+      storage.ts
+    assets/
+      (optional later; prototype can use inline SVG/CSS)
+  tests/
+    rules.test.ts
+    engine.test.ts
+```
+
+### Notes
+- Keep `game/` pure (no DOM). This makes rules easy to test.
+- `ui/` owns DOM, animation timing, and input wiring.
+- Prototype can use inline SVG for poles/donuts/blob monster to avoid asset pipeline work.
+
+---
+
+## Milestone 0 — Project scaffold
+
+**Goal:** runnable local dev app with TypeScript + Vite.
+
+### Tasks
+- [ ] Initialize Vite + TS project (`npm create vite@latest` style structure, or manual scaffold).
+- [ ] Add scripts: `dev`, `build`, `preview`, `test` (if test runner added).
+- [ ] Create base `index.html` shell (title, root container, viewport meta).
+- [ ] Add base responsive layout styles (portrait-first, centered board, bottom controls).
+- [ ] Add minimal README/run notes (optional, but helpful).
+
+### Acceptance
+- `npm run dev` starts and shows a placeholder board screen.
+- `npm run build` succeeds.
+
+---
+
+## Milestone 1 — Core game model (pure logic)
+
+**Goal:** deterministic game rules independent of UI.
+
+### Data model (`src/game/types.ts`)
+- [ ] Define core types:
+  - `DonutType` (string/number id)
+  - `Pole` = array of `DonutType` (bottom -> top)
+  - `BoardState` = `{ poles: Pole[]; capacity: number; movesUsedInternal?: number }` (moves internal only if useful later)
+  - `LevelDef` = `{ id: string; capacity: number; poles: Pole[] }`
+  - `Move` = `{ from: number; to: number; count: number }` (count resolved by rule)
+  - `GameStatus` = `'playing' | 'won' | 'stuck'`
+
+### Rules (`src/game/rules.ts`)
+- [ ] `getTopRun(pole)` -> `{ type, count } | null`
+- [ ] `canPour(state, from, to)` (same-type-or-empty destination, not full, different pole)
+- [ ] `getPourCount(state, from, to)` (pour-what-fits)
+- [ ] `applyPour(state, from, to)` -> new state + applied move info (immutable)
+- [ ] `isPoleComplete(pole, capacity)` (full and uniform)
+- [ ] `clearCompletedPoles(state)` -> new state + cleared pole indexes/ids for animation
+- [ ] `isWin(state)` (no remaining donuts/poles needing solve)
+- [ ] `hasAnyLegalMove(state)`
+
+### Engine (`src/game/engine.ts`)
+- [ ] `createGameState(levelDef)` (deep-clone starting layout)
+- [ ] `playMove(state, from, to)`:
+  - validate
+  - apply pour
+  - auto-clear completed poles (loop until stable, though usually once)
+  - compute status (`won` / `stuck` / `playing`)
+  - return `{ state, move, clearedPoles, status }`
+- [ ] `isStuck(state)` helper (no legal moves and not won)
+
+### Acceptance
+- Rules correctly enforce:
+  - top-run-only moves
+  - same type or empty destination
+  - capacity limit
+  - partial pour-what-fits behavior
+  - auto-clear of completed full uniform pole(s)
+  - stuck detection
+
+---
+
+## Milestone 2 — Unit tests for rules (high value before UI)
+
+**Goal:** lock in tricky rule behavior (especially clears + partial pours).
+
+### Test cases (`tests/rules.test.ts` / `tests/engine.test.ts`)
+- [ ] `getTopRun` returns contiguous count only.
+- [ ] Cannot pour from empty pole.
+- [ ] Cannot pour onto different top type.
+- [ ] Can pour onto empty pole.
+- [ ] Pour-what-fits moves partial run when destination has limited space.
+- [ ] Pour count is capped by destination free space.
+- [ ] Completed pole is detected only when full + uniform.
+- [ ] Auto-clear removes completed pole from board.
+- [ ] Win detected when all donuts cleared.
+- [ ] Stuck detected when no legal moves remain but not won.
+- [ ] Clearing a pole can change available moves (regression test for shrinking board).
+
+### Suggested test setup
+- [ ] Use Vitest (simple with Vite) or Node test runner + tsx.
+- [ ] Keep tests deterministic and level-data based.
+
+### Acceptance
+- `npm test` passes for all core rule scenarios.
+
+---
+
+## Milestone 3 — Prototype level data (5–10 levels)
+
+**Goal:** fixed, hand-authored/verified levels for initial playtesting.
+
+### Tasks
+- [ ] Create `src/game/levels.ts` with 5–10 levels.
+- [ ] Start small:
+  - Levels 1–3: 3 colors, 4 capacity, 1–2 empty poles, obvious solutions
+  - Levels 4–7: 4 colors, tighter spacing
+  - Levels 8–10: 5 colors / fewer spare poles (still fair)
+- [ ] Ensure each level is manually sanity-checked (playable).
+- [ ] Add a simple level metadata shape (`name` optional, `id`, difficulty tag optional).
+
+### Level design guidelines (prototype)
+- [ ] Avoid cheap dead ends (especially early).
+- [ ] At least one empty pole at start (usually two for easy levels).
+- [ ] Prefer layouts that teach: free space, matching tops, setting up a clear.
+- [ ] Keep first clear achievable early for satisfaction.
+
+### Acceptance
+- App can load levels 1..N by index/id.
+- No impossible levels in prototype set.
+
+---
+
+## Milestone 4 — UI rendering (board + HUD)
+
+**Goal:** visible, readable board state on mobile and desktop.
+
+### Tasks
+- [ ] Render poles in a row/grid with responsive spacing/wrapping.
+- [ ] Render donuts stacked bottom-to-top on each pole.
+- [ ] Render table surface and blob-monster placeholder at bottom (inline SVG/CSS).
+- [ ] Render minimal HUD:
+  - Level number
+  - `Retry` button
+  - `Levels` button (simple list/modal)
+  - Status message area (win/stuck)
+- [ ] Visual states:
+  - selected source pole
+  - lifted top run on selected pole
+  - legal destination hint (optional, subtle; can defer)
+
+### Styling notes
+- [ ] Use easy-to-differentiate donut colors (MVP).
+- [ ] Large tap targets (>=44px effective).
+- [ ] Portrait-first; works on narrow screens.
+- [ ] Keep blob monster simple (idle face + open-mouth/chomp class toggle).
+
+### Acceptance
+- Board state renders correctly after every move/reset/level change.
+- Selected run lift is clearly visible.
+
+---
+
+## Milestone 5 — Input and interaction flow
+
+**Goal:** complete tap-to-play loop.
+
+### Tasks
+- [ ] Implement tap/click selection state machine:
+  - no selection -> tap source pole selects if movable
+  - source selected -> tap same pole deselects
+  - source selected -> tap different pole attempts pour
+- [ ] On valid move:
+  - animate/perform pour
+  - auto-clear completed pole(s)
+  - re-render
+  - check win/stuck
+- [ ] On invalid move:
+  - snap-back / small shake / brief message (subtle)
+  - keep or clear selection based on feel (pick one and be consistent)
+- [ ] Prevent input during animation lock (short lock).
+
+### Acceptance
+- Player can complete a level using only taps.
+- Invalid moves do not corrupt state.
+- No stuck UI states after animations.
+
+---
+
+## Milestone 6 — Animations (prototype polish, but core to feel)
+
+**Goal:** make the mechanic readable and satisfying.
+
+### Tasks
+- [ ] **Lift animation:** selected contiguous top run rises slightly.
+- [ ] **Pour animation:** donuts move from source to destination (simple translate tween/CSS transition).
+- [ ] **Auto-clear animation:**
+  - completed pole highlights briefly
+  - pole+donuts slide/drop toward blob monster
+  - blob monster chomp (mouth open/close + small bounce)
+  - pole disappears and layout reflows
+- [ ] **Invalid move feedback:** gentle snap-back.
+- [ ] **Win/stuck feedback:** simple overlay/message panel.
+
+### Implementation tip
+- Use a small animation queue so pours and clears happen in order.
+- Keep animation durations short (e.g. 120–250ms) and snappy.
+
+### Acceptance
+- Auto-clear is immediate after a completing move and visually obvious.
+- Reflow after pole removal doesn’t break layout.
+
+---
+
+## Milestone 7 — Game flow, persistence, and screens
+
+**Goal:** playable prototype loop across multiple levels.
+
+### Tasks
+- [ ] Level select screen/list (simple buttons/cards for 5–10 levels).
+- [ ] Track completed levels in `localStorage`.
+- [ ] Lock/unlock progression (optional for prototype; can be simple linear unlock).
+- [ ] Show win panel with `Next Level` / `Retry`.
+- [ ] Show stuck panel with `Retry` / `Levels`.
+- [ ] Add `Reset` to restart current level from initial layout.
+
+### Storage shape (example)
+```json
+{
+  "version": 1,
+  "completedLevelIds": ["lvl-01", "lvl-02"],
+  "lastLevelId": "lvl-03"
+}
+```
+
+### Acceptance
+- Refreshing the page preserves completed progress.
+- Player can navigate levels and replay completed ones.
+
+---
+
+## Milestone 8 — Responsive/mobile QA pass
+
+**Goal:** prototype feels good on phone and desktop.
+
+### Tasks
+- [ ] Test narrow portrait viewport (small phone) and desktop widths.
+- [ ] Ensure poles/donuts scale down without overlap.
+- [ ] Confirm tap targets and spacing are comfortable.
+- [ ] Verify no hover-only interactions.
+- [ ] Add reduced-motion fallback (shorten/skip non-essential animations).
+- [ ] Check performance (no janky reflow during clear animation).
+
+### Acceptance
+- Playable on mobile-sized screen and desktop browser.
+- No horizontal scrolling / clipped board in normal cases.
+
+---
+
+## Milestone 9 — Prototype content pass (reach 5–10 polished levels)
+
+**Goal:** make the prototype representative of the real game.
+
+### Tasks
+- [ ] Finalize 5–10 prototype levels with difficulty ramp.
+- [ ] Label difficulty internally (easy/medium) for tuning.
+- [ ] Manual playtest each level at least once.
+- [ ] Record any frustrating layouts and replace.
+
+### Suggested prototype set
+- 3 easy intro levels
+- 3 medium levels
+- 2–4 “challenge teaser” levels (still fair)
+
+### Acceptance
+- A new player can understand the game within first 1–2 levels.
+- Prototype demonstrates core identity (donuts + pour-what-fits + blob-monster auto-clear).
+
+---
+
+## Milestone 10 — Path from prototype to full MVP (50 levels)
+
+**Goal:** scale safely after prototype validates the feel.
+
+### Tasks
+- [ ] Build/finish a level solver/validator CLI script (Node/TS) for offline curation.
+- [ ] Encode level format (JSON/TS) and validation checks:
+  - solvable
+  - no illegal initial state
+  - intended difficulty band
+- [ ] Generate/curate remaining levels to reach 50 (10 easy, 40 challenging).
+- [ ] Add lightweight internal tuning notes (dead-end-prone patterns to avoid).
+- [ ] Polish UI visuals (better donut art, blob monster refinement, background).
+
+### Acceptance
+- 50-level fixed pack passes solver validation.
+- Difficulty ramp matches plan.
+
+---
+
+## Suggested implementation order (practical)
+
+1. **Milestone 0–1** scaffold + pure rules
+2. **Milestone 2** tests for rules/clears
+3. **Milestone 3** 5 starter levels
+4. **Milestone 4–5** render + input loop
+5. **Milestone 6** clear/chomp animation
+6. **Milestone 7** retry/levels/progress
+7. **Milestone 8–9** QA + tune prototype levels
+
+This gets a playable prototype early, before investing in polish.
+
+---
+
+## Risks to watch during implementation
+
+- **Animation/state desync:** UI animates one move while logic applies another. Mitigate with input lock + state derived from engine output.
+- **Clear timing bugs:** clearing mid-render can orphan DOM nodes. Mitigate with explicit animation phases.
+- **Partial-pour edge cases:** destination almost full. Mitigate with unit tests.
+- **Shrinking-board layout jumps:** removing poles can feel jarring. Mitigate with reflow animation or reserved spacing.
+- **Unfair levels (no undo):** prototype levels must be hand-checked/solver-checked.
+
+---
+
+## Definition of done (prototype)
+
+- [ ] Runs locally via `npm run dev` and builds via `npm run build`
+- [ ] 5–10 fixed levels playable start-to-finish
+- [ ] Core rules implemented (top-run, pour-what-fits, same-type/empty, capacity)
+- [ ] Completed full same-type pole auto-clears immediately
+- [ ] Blob-monster clear animation present (simple SVG/CSS is fine)
+- [ ] No legal moves => stuck UI with retry
+- [ ] Progress persists locally
+- [ ] Works on mobile + desktop layouts
+- [ ] No undo/timer/move counter/audio (by design)
