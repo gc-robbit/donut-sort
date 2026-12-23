@@ -8,6 +8,12 @@
   --accent: #ff8fb1;
   --pole: #d8b07a;
   --pole-shadow: #b88d57;
+  --donut-height: 34px;
+  --donut-gap: 0.35rem;
+  --donut-max-width: 92px;
+  --stack-min-height: 220px;
+  --pole-min-height: 280px;
+  --board-min-height: 320px;
 }
 
 * {
@@ -43,10 +49,12 @@ button:active {
 
 #app {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .app {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -98,16 +106,16 @@ button:active {
 }
 
 .board {
-  min-height: 320px;
+  min-height: var(--board-min-height);
   display: grid;
-  grid-template-columns: repeat(4, minmax(64px, 1fr));
+  grid-template-columns: repeat(var(--cols-desktop, 4), minmax(0, 1fr));
   gap: 0.75rem;
   align-items: end;
   padding: 0.5rem 0.25rem 0;
 }
 
 .pole {
-  min-height: 280px;
+  min-height: var(--pole-min-height);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -126,12 +134,12 @@ button:active {
 
 .pole-stack {
   width: 100%;
-  min-height: 220px;
+  min-height: var(--stack-min-height);
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.35rem;
+  gap: var(--donut-gap);
   padding-bottom: 0.5rem;
   position: relative;
 }
@@ -148,8 +156,8 @@ button:active {
 }
 
 .donut {
-  width: min(100%, 92px);
-  height: 34px;
+  width: min(100%, var(--donut-max-width));
+  height: var(--donut-height);
   border-radius: 999px;
   border: 3px solid rgba(60, 35, 20, 0.15);
   position: relative;
@@ -349,21 +357,80 @@ button:active {
 }
 
 @media (max-width: 700px) {
+  :root {
+    --donut-height: 26px;
+    --donut-gap: 0.25rem;
+    --donut-max-width: 76px;
+    --stack-min-height: 122px;
+    --pole-min-height: 155px;
+    --board-min-height: 0;
+  }
+
   .app {
     padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .title-wrap h1 {
+    font-size: 1.5rem;
   }
 
   .game-shell {
     padding: 0.75rem;
   }
 
+  .status {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+
   .board {
-    grid-template-columns: repeat(2, minmax(64px, 1fr));
-    min-height: 260px;
+    grid-template-columns: repeat(var(--cols-mobile, 2), minmax(0, 1fr));
+    gap: 0.4rem;
+    padding: 0.25rem 0;
   }
 
   .pole {
-    min-height: 240px;
+    padding: 0.35rem 0.1rem 0;
+    gap: 0.2rem;
+  }
+
+  .pole-label {
+    font-size: 0.72rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .pole-stack {
+    padding-bottom: 0.35rem;
+  }
+
+  .pole-stack::before {
+    width: 10px;
+  }
+
+  .donut {
+    border-width: 2px;
+  }
+
+  .donut::after {
+    width: 18px;
+    height: 9px;
+  }
+
+  .donut.is-lifted {
+    transform: translateY(-7px);
+  }
+
+  .table {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    min-height: 104px;
+    gap: 0.5rem;
+  }
+
+  .table-label {
+    font-size: 0.85rem;
+    padding-bottom: 0.25rem;
   }
 
   .monster {
@@ -373,4 +440,19 @@ button:active {
 
   .monster-eye.left { left: 42px; }
   .monster-eye.right { right: 42px; }
+
+  .monster-mouth { top: 52px; }
+}
+
+@media (max-width: 360px) {
+  :root {
+    --donut-height: 24px;
+    --donut-max-width: 64px;
+    --stack-min-height: 112px;
+    --pole-min-height: 142px;
+  }
+
+  .board {
+    gap: 0.3rem;
+  }
 }

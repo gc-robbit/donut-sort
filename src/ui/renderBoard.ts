@@ -7,9 +7,11 @@ export function renderBoard(
   invalidPole: number | null = null,
 ): string {
   const selectedRun = selectedPole !== null ? getTopRun(state.poles[selectedPole] ?? []) : null;
+  const mobileCols = state.poles.length <= 4 ? state.poles.length : Math.ceil(state.poles.length / 2);
+  const style = `--cols-desktop:${state.poles.length};--cols-mobile:${mobileCols}`;
 
   return `
-    <div class="board" id="board" role="group" aria-label="Donut poles">
+    <div class="board" id="board" role="group" aria-label="Donut poles" style="${style}">
       ${state.poles
         .map((pole, index) => renderPole(pole, index, index === selectedPole ? selectedRun : null, index === invalidPole))
         .join('')}

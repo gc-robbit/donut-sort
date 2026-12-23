@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { renderBoard } from '../src/ui/renderBoard';
+
+describe('renderBoard responsive columns', () => {
+  it('uses one desktop column per pole', () => {
+    for (const count of [3, 4, 5, 6, 7]) {
+      const html = renderBoard({ capacity: 4, poles: Array.from({ length: count }, () => []) }, null);
+      expect(html).toContain(`--cols-desktop:${count}`);
+    }
+  });
+
+  it('fits small boards in one mobile row and splits larger boards into two rows', () => {
+    const expected = new Map([
+      [3, 3],
+      [4, 4],
+      [5, 3],
+      [6, 3],
+      [7, 4],
+    ]);
+
+    for (const [count, mobileCols] of expected) {
+      const html = renderBoard({ capacity: 4, poles: Array.from({ length: count }, () => []) }, null);
+      expect(html).toContain(`--cols-mobile:${mobileCols}`);
+    }
+  });
+
+  it('lifts the contiguous top run of the selected pole', () => {
+    const html = renderBoard({ capacity: 4, poles: [[2, 0, 0, 0], [1]] }, 0);
+    expect(html).toContain('class="pole is-selected" data-pole-index="0"');
+    expect((html.match(/is-lifted/g) ?? []).length).toBe(3);
+  });
+});
