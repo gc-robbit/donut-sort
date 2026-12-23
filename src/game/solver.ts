@@ -1,0 +1,83 @@
+import { applyPour, canPour, clearCompletedPoles, getPourCount, hasAnyLegalMove, isWin } from './rules';
+import type { BoardState, Pour } from './types';
+
+export interface SolveResult {
+  readonly solvable: boolean;
+  readonly moves: readonly Pour[];
+  readonly statesExplored: number;
+  /** True when BFS finished exploring the whole reachable space; false when maxStates was hit. */
+  readonly exhausted: boolean;
+}
+
+/** Canonical key for a board: poles are interchangeable, so sort their contents. */
+export function stateKey(state: BoardState): string {
+  return state.poles
+    .map((pole) => pole.join(','))
+    .sort()
+    .join('|');
+}
+
+/** Breadth-first shortest-path solver (offline curation / level validation). */
+export function solve(state: BoardState, maxStates = 200_000): SolveResult {
+  interface Node {
+    state: BoardState;
+    parent: number;
+    move: Pour | null;
+  }
+
+  const nodes: Node[] = [{ state, parent: -1, move: null }];
+  const visited = new Set<string>([stateKey(state)]);
+
+  for (let head = 0; head < nodes.length; head++) {
+    if (nodes.length > maxStates) {
+      return { solvable: false, moves: [], statesExplored: nodes.length, exhausted: false };
+    }
+
+    const node = nodes[head];
+    if (isWin(node.state)) {
+      const moves: Pour[] = [];
+      let index = head;
+      while (nodes[index].move) {
+        const move = nodes[index].move!;
+        moves.push(move);
+        index = nodes[index].parent;
+      }
+      moves.reverse();
+      return { solvable: true, moves, statesExplored: nodes.length, exhausted: true };
+    }
+
+    const count = node.state.poles.length;
+    for (let from = 0; from < count; from++) {
+      for (let to = 0; to < count; to++) {
+        if (!canPour(node.state, from, to)) continue;
+
+        const poured = applyPour(node.state, from, to);
+        const next = clearCompletedPoles(poured.state).state;
+        const key = stateKey(next);
+        if (visited.has(key)) continue;
+
+        visited.add(key);
+        nodes.push({ state: next, parent: head, move: poured.pour });
+      }
+    }
+  }
+
+  return { solvable: false, moves: [], statesExplored: nodes.length, exhausted: true };
+}
+
+/** Count legal moves that immediately lead to a stuck (no legal moves) state. */
+export function countImmediateTraps(state: BoardState): number {
+  let traps = 0;
+  const count = state.poles.length;
+
+  for (let from = 0; from < count; from++) {
+    for (let to = 0; to < count; to++) {
+      if (getPourCount(state, from, to) === 0) continue;
+
+      const poured = applyPour(state, from, to);
+      const next = clearCompletedPoles(poured.state).state;
+      if (!isWin(next) && !hasAnyLegalMove(next)) traps++;
+    }
+  }
+  return traps;
+}
