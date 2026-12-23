@@ -1,6 +1,6 @@
-# Chroma Stacks — Puzzle Game Plan / Design
+# Donut Sort — Puzzle Game Plan / Design
 
-## Product concept (working title: “Chroma Stacks”)
+## Product concept (title: “Donut Sort”)
 
 A calm, tactile color-sorting puzzle inspired by Tower of Hanoi, but played across **multiple stacks** (4–8+). The player rearranges mixed color pieces until each stack is uniform (or empty). The goal is satisfying logic, not speed.
 
