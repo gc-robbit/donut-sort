@@ -37,3 +37,8 @@ playthrough of each optimal solution (pour → auto-clear → win).
   catches these because it uses the real `playMove` rules.
 - **Difficulty ramp**: min-solution depth 3, 6, 9, 11, 13, 15, 17, 19 with
   donut types 2→5 and spare poles generally tightening from 2 to 1.
+- **Hidden stacks**: pick a stack whose top run is not moveable at level start
+  (otherwise the `?` reveals immediately). `revealMoveableTopRuns` unlocks only
+  that stack's top run permanently once it has a legal pour; other stacks and
+  lower donuts are unaffected. Hiddenness never affects legality, so solver
+  results stay valid.

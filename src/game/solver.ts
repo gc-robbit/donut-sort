@@ -11,10 +11,13 @@ export interface SolveResult {
 
 /** Canonical key for a board: poles are interchangeable, so sort their contents. */
 export function stateKey(state: BoardState): string {
-  return state.poles
-    .map((pole) => pole.join(','))
-    .sort()
-    .join('|');
+  const hiddenKey = state.hidden
+    ? state.hidden
+        .map((flags, index) => `${state.poles[index].join(',')}:${flags.map((f) => (f ? '?' : '.')).join('')}`)
+        .sort()
+        .join('|')
+    : state.poles.map((pole) => pole.join(',')).sort().join('|');
+  return hiddenKey;
 }
 
 /**

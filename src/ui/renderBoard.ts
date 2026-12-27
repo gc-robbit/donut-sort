@@ -1,4 +1,4 @@
-import { getTopRun } from '../game/rules';
+import { getTopRun, isDonutHidden } from '../game/rules';
 import type { BoardState, DonutType, Pole, TopRun } from '../game/types';
 
 export function renderBoard(
@@ -13,16 +13,16 @@ export function renderBoard(
   return `
     <div class="board" id="board" role="group" aria-label="Donut poles" style="${style}">
       ${state.poles
-        .map((pole, index) => renderPole(pole, index, index === selectedPole ? selectedRun : null, index === invalidPole))
+        .map((pole, index) => renderPole(state, pole, index, index === selectedPole ? selectedRun : null, index === invalidPole))
         .join('')}
     </div>
   `;
 }
 
-function renderPole(pole: Pole, index: number, liftedRun: TopRun | null, invalid: boolean): string {
+function renderPole(state: BoardState, pole: Pole, index: number, liftedRun: TopRun | null, invalid: boolean): string {
   const liftFrom = liftedRun ? pole.length - liftedRun.count : pole.length;
   const donuts = pole
-    .map((donut, slot) => renderDonut(donut, slot >= liftFrom && liftedRun !== null))
+    .map((donut, slot) => renderDonut(donut, slot >= liftFrom && liftedRun !== null, !isDonutHidden(state, index, slot)))
     .join('');
 
   const classes = [liftedRun ? 'is-selected' : '', invalid ? 'is-invalid' : ''].filter(Boolean).join(' ');
@@ -37,7 +37,12 @@ function renderPole(pole: Pole, index: number, liftedRun: TopRun | null, invalid
   `;
 }
 
-function renderDonut(type: DonutType, lifted: boolean): string {
+function renderDonut(type: DonutType, lifted: boolean, visible: boolean): string {
+  if (!visible) {
+    const classes = ['donut', 'is-hidden', lifted ? 'is-lifted' : ''].filter(Boolean).join(' ');
+    return `<div class="${classes}" aria-label="Hidden donut">?</div>`;
+  }
+
   const classes = ['donut', `color-${type % 8}`, lifted ? 'is-lifted' : ''].filter(Boolean).join(' ');
   return `<div class="${classes}" aria-label="Donut type ${type + 1}"></div>`;
 }

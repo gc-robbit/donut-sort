@@ -342,7 +342,35 @@ A playable web game (mobile + desktop) with:
 
 ---
 
-## Milestone 11 — Path from prototype to full MVP (50 levels)
+## Milestone 11 — Hidden-stack donuts
+
+**Goal:** add a mystery/reveal layer to levels without changing core pour rules.
+
+### Rule
+- A level may mark one or more stacks as hidden (`hiddenStacks`); all donuts in those
+  stacks start rendered as `?`. Hiddenness is per-stack, not per-color: other stacks
+  showing the same color remain visible.
+- The hidden top contiguous run of a stack reveals permanently as soon as that run
+  has a legal pour available (including at level start). Donuts below the revealed
+  top run stay hidden until they become part of a moveable top run. Hiddenness is
+  presentation only — legality and solver behavior are unchanged.
+
+### Tasks
+- [x] Add `hiddenStacks` to `LevelDef` and per-donut `hidden` flags to `BoardState`.
+- [x] Add `isDonutHidden`, `revealMoveableTopRuns` to pure rules; carry hidden flags through pours and clears.
+- [x] Reveal on `createGameState` and on each `playMove` (after auto-clear), and include hidden flags in `stateKey`.
+- [x] Render hidden donuts as `?` with a distinct dashed/muted style; reveal to normal colors when unlocked.
+- [x] Enable hidden stacks on selected prototype levels (`proto-05`, `proto-07`, `proto-08`).
+- [x] Unit tests for hidden → reveal, per-stack isolation, and curated-level playthroughs.
+
+### Acceptance
+- Hidden stacks show `?` until their top run has a legal pour, then reveal just that run.
+- Other stacks are never affected by a stack's hidden/reveal state.
+- All existing solver/level validation still passes.
+
+---
+
+## Milestone 12 — Path from prototype to full MVP (50 levels)
 
 **Goal:** scale safely after prototype validates the feel.
 
@@ -352,6 +380,7 @@ A playable web game (mobile + desktop) with:
   - solvable
   - no illegal initial state
   - intended difficulty band
+  - hidden-stack reveal timing
 - [ ] Generate/curate remaining levels to reach 50 (10 easy, 40 challenging).
 - [ ] Add lightweight internal tuning notes (dead-end-prone patterns to avoid).
 - [ ] Polish UI visuals (better donut art, blob monster refinement, background).
@@ -372,6 +401,7 @@ A playable web game (mobile + desktop) with:
 6. **Milestone 7** retry/levels/progress
 7. **Milestone 8–9** QA + tune prototype levels
 8. **Milestone 10** deploy prototype to GitHub Pages
+9. **Milestone 11** hidden-stack donuts
 
 This gets a playable prototype early, before investing in polish.
 

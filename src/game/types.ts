@@ -12,12 +12,16 @@ export interface LevelDef {
   readonly capacity: number;
   readonly poles: readonly Pole[];
   readonly difficulty?: Difficulty;
+  /** Indexes of initial stacks whose donuts start hidden ('?'). */
+  readonly hiddenStacks?: readonly number[];
 }
 
 export interface BoardState {
   readonly capacity: number;
   /** Active poles only; completed poles are removed. */
   readonly poles: readonly Pole[];
+  /** Per-donut hidden flags, parallel to `poles`; omitted when no donuts are hidden. */
+  readonly hidden?: readonly (readonly boolean[])[];
 }
 
 export interface TopRun {

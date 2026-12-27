@@ -56,8 +56,19 @@ export function applyPour(state: BoardState, from: number, to: number): {
     return pole;
   });
 
+  let nextHidden: (readonly boolean[])[] | undefined;
+  if (state.hidden) {
+    const sourceHidden = state.hidden[from].slice(state.hidden[from].length - count);
+    nextHidden = state.hidden.map((flags, index) => {
+      if (index === from) return flags.slice(0, flags.length - count);
+      if (index === to) return [...flags, ...sourceHidden];
+      return flags;
+    });
+    if (!nextHidden.some((flags) => flags.some(Boolean))) nextHidden = undefined;
+  }
+
   return {
-    state: { ...state, poles: nextPoles },
+    state: { ...state, poles: nextPoles, hidden: nextHidden },
     pour: { from, to, count },
   };
 }
@@ -76,17 +87,19 @@ export function clearCompletedPoles(state: BoardState): {
 } {
   const clearedPoles: number[] = [];
   const remainingPoles: Pole[] = [];
+  const remainingHidden: (readonly boolean[])[] = [];
 
   state.poles.forEach((pole, index) => {
     if (isPoleComplete(pole, state.capacity)) {
       clearedPoles.push(index);
     } else {
       remainingPoles.push(pole);
+      if (state.hidden) remainingHidden.push(state.hidden[index]);
     }
   });
 
   return {
-    state: { ...state, poles: remainingPoles },
+    state: { ...state, poles: remainingPoles, hidden: state.hidden ? remainingHidden : undefined },
     clearedPoles,
   };
 }
@@ -104,4 +117,58 @@ export function hasAnyLegalMove(state: BoardState): boolean {
     }
   }
   return false;
+}
+
+/** Whether a specific donut at `poleIndex:slotIndex` is hidden ('?'). */
+export function isDonutHidden(state: BoardState, poleIndex: number, slotIndex: number): boolean {
+  return state.hidden?.[poleIndex]?.[slotIndex] === true;
+}
+
+/**
+ * Permanently reveal the top contiguous run of a pole when that run can
+ * currently be poured somewhere. Only the pourable top donuts of that stack
+ * become visible; donuts below and other stacks are unaffected.
+ */
+export function revealMoveableTopRuns(state: BoardState): BoardState {
+  if (!state.hidden) return state;
+
+  let changed = false;
+  const nextHidden = state.hidden.map((flags) => [...flags]);
+
+  for (let from = 0; from < state.poles.length; from++) {
+    const pole = state.poles[from];
+    const run = getTopRun(pole);
+    if (!run) continue;
+
+    const runStart = pole.length - run.count;
+    let runHasHidden = false;
+    for (let i = runStart; i < pole.length; i++) {
+      if (nextHidden[from][i]) {
+        runHasHidden = true;
+        break;
+      }
+    }
+    if (!runHasHidden) continue;
+
+    let canMoveRun = false;
+    for (let to = 0; to < state.poles.length; to++) {
+      if (canPour(state, from, to)) {
+        canMoveRun = true;
+        break;
+      }
+    }
+    if (!canMoveRun) continue;
+
+    for (let i = runStart; i < pole.length; i++) {
+      if (nextHidden[from][i]) {
+        nextHidden[from][i] = false;
+        changed = true;
+      }
+    }
+  }
+
+  if (!changed) return state;
+
+  const anyHidden = nextHidden.some((flags) => flags.some(Boolean));
+  return { ...state, hidden: anyHidden ? nextHidden : undefined };
 }

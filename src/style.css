@@ -189,6 +189,23 @@ button:active {
 .donut.color-6 { background: #4dd0c1; }
 .donut.color-7 { background: #c98a5b; }
 
+.donut.is-hidden {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9dfd7;
+  border: 3px dashed rgba(90, 65, 50, 0.35);
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.donut.is-hidden::after {
+  display: none;
+}
+
 .table {
   margin-top: 1rem;
   padding-top: 0.75rem;
@@ -406,6 +423,11 @@ button:active {
 
   .donut.is-lifted {
     transform: translateY(-7px);
+  }
+
+  .donut.is-hidden {
+    font-size: 0.8rem;
+    border-width: 2px;
   }
 
   .table {

@@ -14,6 +14,7 @@ export interface CuratedLevel extends LevelDef {
  * Fairness notes:
  * - Easy levels have zero dead-end moves anywhere in the reachable state space.
  * - proto-03 requires a partial ("pour what fits") move to solve.
+ * - proto-05/07/08 hide specific stacks ('?') until their top run becomes moveable.
  * - Medium/challenge levels intentionally allow a few deeper dead ends.
  */
 export const PROTOTYPE_LEVELS: readonly CuratedLevel[] = [
@@ -63,6 +64,7 @@ export const PROTOTYPE_LEVELS: readonly CuratedLevel[] = [
     id: 'proto-05',
     difficulty: 'medium',
     capacity: 4,
+    hiddenStacks: [2],
     poles: [
       [3, 0, 2, 3],
       [3, 1, 3, 0],
@@ -88,6 +90,7 @@ export const PROTOTYPE_LEVELS: readonly CuratedLevel[] = [
     id: 'proto-07',
     difficulty: 'challenge',
     capacity: 4,
+    hiddenStacks: [1],
     poles: [
       [2, 4, 1, 0],
       [2, 1, 0, 2],
@@ -102,6 +105,7 @@ export const PROTOTYPE_LEVELS: readonly CuratedLevel[] = [
     id: 'proto-08',
     difficulty: 'challenge',
     capacity: 4,
+    hiddenStacks: [3],
     poles: [
       [0, 3, 0, 1],
       [2, 3, 4, 3],
