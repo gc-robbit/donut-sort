@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Skip deploys for workflow-only changes (CI config, actions.lock, dependabot updates).
+    paths-ignore:
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
