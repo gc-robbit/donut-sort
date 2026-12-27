@@ -133,10 +133,10 @@ A playable web game (mobile + desktop) with:
 - [ ] Pour-what-fits moves partial run when destination has limited space.
 - [ ] Pour count is capped by destination free space.
 - [ ] Completed pole is detected only when full + uniform.
-- [ ] Auto-clear removes completed pole from board.
-- [ ] Win detected when all donuts cleared.
-- [ ] Stuck detected when no legal moves remain but not won.
-- [ ] Clearing a pole can change available moves (regression test for shrinking board).
+- [x] Auto-clear empties the completed pole in place (static board layout).
+- [x] Win detected when all donuts cleared.
+- [x] Stuck detected when no legal moves remain but not won.
+- [x] Clearing a pole can change available moves (empty parking slot appears).
 
 ### Suggested test setup
 - [ ] Use Vitest (simple with Vite) or Node test runner + tsx.
@@ -239,7 +239,7 @@ A playable web game (mobile + desktop) with:
   - completed pole highlights briefly
   - pole+donuts slide/drop toward blob monster
   - blob monster chomp (mouth open/close + small bounce)
-  - pole disappears and layout reflows
+  - pole empties in place (board layout stays static)
 - [ ] **Invalid move feedback:** gentle snap-back.
 - [ ] **Win/stuck feedback:** simple overlay/message panel.
 
@@ -370,7 +370,24 @@ A playable web game (mobile + desktop) with:
 
 ---
 
-## Milestone 12 — Path from prototype to full MVP (50 levels)
+## Milestone 12 — Static pole slots (no board reflow)
+
+**Goal:** keep the board layout fixed when a completed pole is cleared.
+
+### Rule
+- Completing a full uniform pole empties that pole in place instead of removing
+  the slot from the board. The cleared slot stays usable as empty parking space,
+  and the rendered grid never resizes or reflows.
+
+### Tasks
+- [x] `clearCompletedPoles` empties completed poles in place and clears their hidden flags.
+- [x] Update rules/engine/hidden tests for the static board behavior.
+- [x] Update `PLAN.md`, `docs/LEVEL_TUNING.md`, and animation expectations.
+- [x] Verify all 8 curated prototype levels keep their optimal depths and fairness.
+
+---
+
+## Milestone 13 — Path from prototype to full MVP (50 levels)
 
 **Goal:** scale safely after prototype validates the feel.
 
@@ -412,7 +429,7 @@ This gets a playable prototype early, before investing in polish.
 - **Animation/state desync:** UI animates one move while logic applies another. Mitigate with input lock + state derived from engine output.
 - **Clear timing bugs:** clearing mid-render can orphan DOM nodes. Mitigate with explicit animation phases.
 - **Partial-pour edge cases:** destination almost full. Mitigate with unit tests.
-- **Shrinking-board layout jumps:** removing poles can feel jarring. Mitigate with reflow animation or reserved spacing.
+- **Board reflow:** cleared poles stay as static empty slots, so no layout jumps.
 - **Unfair levels (no undo):** prototype levels must be hand-checked/solver-checked.
 
 ---

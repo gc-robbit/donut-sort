@@ -80,26 +80,37 @@ export function isPoleComplete(pole: Pole, capacity: number): boolean {
   return pole.every((donut) => donut === first);
 }
 
-/** Remove all completed poles; returns updated state and pre-clear indexes removed. */
+/** Clear all completed poles in place (leave empty slots); returns updated state and their indexes. */
 export function clearCompletedPoles(state: BoardState): {
   state: BoardState;
   clearedPoles: readonly number[];
 } {
   const clearedPoles: number[] = [];
-  const remainingPoles: Pole[] = [];
-  const remainingHidden: (readonly boolean[])[] = [];
 
   state.poles.forEach((pole, index) => {
     if (isPoleComplete(pole, state.capacity)) {
       clearedPoles.push(index);
-    } else {
-      remainingPoles.push(pole);
-      if (state.hidden) remainingHidden.push(state.hidden[index]);
     }
   });
 
+  if (clearedPoles.length === 0) {
+    return { state, clearedPoles };
+  }
+
+  const nextPoles = state.poles.map((pole, index) =>
+    clearedPoles.includes(index) ? [] : pole,
+  );
+
+  let nextHidden = state.hidden;
+  if (state.hidden) {
+    nextHidden = state.hidden.map((flags, index) =>
+      clearedPoles.includes(index) ? flags.map(() => false) : flags,
+    );
+    if (!nextHidden.some((flags) => flags.some(Boolean))) nextHidden = undefined;
+  }
+
   return {
-    state: { ...state, poles: remainingPoles, hidden: state.hidden ? remainingHidden : undefined },
+    state: { ...state, poles: nextPoles, hidden: nextHidden },
     clearedPoles,
   };
 }

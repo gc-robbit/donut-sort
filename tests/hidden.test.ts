@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGameState, playMove } from '../src/game/engine';
 import { PROTOTYPE_LEVELS } from '../src/game/levels';
-import { isDonutHidden, revealMoveableTopRuns } from '../src/game/rules';
+import { applyPour, isDonutHidden, revealMoveableTopRuns } from '../src/game/rules';
 import { solve } from '../src/game/solver';
 import type { BoardState, LevelDef } from '../src/game/types';
 import { renderBoard } from '../src/ui/renderBoard';
@@ -83,14 +83,17 @@ describe('hidden stacks (per-stack hidden donuts)', () => {
 
   it('preserves hidden flags when donuts are poured between stacks', () => {
     const start = createGameState(level([[2, 1, 1], [0, 0, 0], []], [0], 3));
-    // Top run [1,1] was revealed; pour it onto empty stack 2. Stack 1 is a full
-    // uniform pole, so clearCompletedPoles removes it after the pour.
-    const moved = playMove(start, 0, 2).state;
+    // Top run [1,1] was revealed; pouring carries the per-donut flags with it.
+    const poured = applyPour(start, 0, 2).state;
+    expect(poured.poles).toEqual([[2], [0, 0, 0], [1, 1]]);
+    expect(poured.hidden?.[0]).toEqual([true]);
+    expect(poured.hidden?.[2]).toEqual([false, false]);
 
-    expect(moved.poles).toEqual([[2], [1, 1]]);
-    expect(moved.hidden?.[0]).toEqual([true]);
-    expect(moved.hidden?.[1]).toEqual([false, false]); // revealed donuts stay visible after pouring
-    expect(isDonutHidden(moved, 0, 0)).toBe(true);
+    // Stack 1 clears in place (board stays static), freeing an empty slot that
+    // makes stack 0's remaining hidden donut moveable, so it reveals too.
+    const moved = playMove(start, 0, 2).state;
+    expect(moved.poles).toEqual([[2], [], [1, 1]]);
+    expect(isDonutHidden(moved, 0, 0)).toBe(false);
   });
 
   it('reveals a hidden top run in an explicit board state via revealMoveableTopRuns', () => {

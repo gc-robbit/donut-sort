@@ -18,7 +18,7 @@ export interface LevelDef {
 
 export interface BoardState {
   readonly capacity: number;
-  /** Active poles only; completed poles are removed. */
+  /** Fixed pole slots; completed poles are emptied in place (no board reflow). */
   readonly poles: readonly Pole[];
   /** Per-donut hidden flags, parallel to `poles`; omitted when no donuts are hidden. */
   readonly hidden?: readonly (readonly boolean[])[];

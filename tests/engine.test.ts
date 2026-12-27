@@ -25,7 +25,7 @@ describe('playMove', () => {
 
     expect(result.pour).toEqual({ from: 0, to: 1, count: 2 });
     expect(result.clearedPoles).toEqual([1]);
-    expect(result.state.poles).toEqual([[1], [1, 1], []]);
+    expect(result.state.poles).toEqual([[1], [], [1, 1], []]);
     expect(result.status).toBe('playing');
   });
 
@@ -34,22 +34,21 @@ describe('playMove', () => {
     const result = playMove(state, 0, 1);
 
     expect(result.clearedPoles).toEqual([1]);
-    expect(result.state.poles).toEqual([[], []]);
+    expect(result.state.poles).toEqual([[], [], []]);
     expect(result.status).toBe('won');
   });
 
-  it('can become stuck because a completed pole disappears from the board', () => {
+  it('keeps cleared poles as empty slots so board layout stays static', () => {
     const state = createGameState(level([[1, 0, 0], [0, 0], [1, 1]], 3));
     expect(hasAnyLegalMove(state)).toBe(true);
 
     const result = playMove(state, 0, 1);
 
     expect(result.clearedPoles).toEqual([1]);
-    expect(result.state.poles).toEqual([[1, 0], [1, 1]]);
-    expect(result.status).toBe('stuck');
-
-    // If the completed pole had remained as an empty parking pole, a move would exist.
-    expect(hasAnyLegalMove({ capacity: 3, poles: [[1, 0], [1, 1], []] })).toBe(true);
+    expect(result.state.poles).toEqual([[1, 0], [], [1, 1]]);
+    // The cleared pole remains as an empty parking slot, so board size and moves are stable.
+    expect(result.status).toBe('playing');
+    expect(hasAnyLegalMove(result.state)).toBe(true);
   });
 
   it('throws on an illegal move', () => {

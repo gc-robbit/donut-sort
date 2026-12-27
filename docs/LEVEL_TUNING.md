@@ -32,9 +32,9 @@ playthrough of each optimal solution (pour → auto-clear → win).
 - **No undo means fairness matters**: require zero immediate traps on every level;
   hold easy levels to zero traps across all reachable states. A few deeper traps
   are acceptable for medium/challenge as intentional difficulty.
-- **Cleared poles vanish**, shrinking the board. Layouts that rely on a cleared
-  pole as a parking space can create surprise stuck states; solver validation
-  catches these because it uses the real `playMove` rules.
+- **Cleared poles stay in place as empty slots** (static board). Clears create
+  fresh parking space rather than removing it; solver validation uses the real
+  `playMove` rules, including this behavior.
 - **Difficulty ramp**: min-solution depth 3, 6, 9, 11, 13, 15, 17, 19 with
   donut types 2→5 and spare poles generally tightening from 2 to 1.
 - **Hidden stacks**: pick a stack whose top run is not moveable at level start

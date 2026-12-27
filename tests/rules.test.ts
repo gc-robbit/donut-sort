@@ -100,21 +100,21 @@ describe('isPoleComplete / clearCompletedPoles', () => {
     expect(isPoleComplete([], 0)).toBe(false);
   });
 
-  it('removes completed poles and reports their pre-clear indexes', () => {
+  it('clears completed poles in place and reports their indexes', () => {
     const state = board([[0, 0, 0, 0], [1, 2], []]);
     const result = clearCompletedPoles(state);
 
     expect(result.clearedPoles).toEqual([0]);
-    expect(result.state.poles).toEqual([[1, 2], []]);
+    expect(result.state.poles).toEqual([[], [1, 2], []]);
     expect(state.poles).toHaveLength(3);
   });
 
-  it('can remove multiple completed poles', () => {
+  it('can clear multiple completed poles while keeping board size static', () => {
     const state = board([[0, 0], [1, 1]], 2);
     const result = clearCompletedPoles(state);
 
     expect(result.clearedPoles).toEqual([0, 1]);
-    expect(result.state.poles).toEqual([]);
+    expect(result.state.poles).toEqual([[], []]);
   });
 });
 
