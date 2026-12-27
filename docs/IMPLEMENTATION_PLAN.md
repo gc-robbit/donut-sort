@@ -370,7 +370,7 @@ A playable web game (mobile + desktop) with:
 
 ---
 
-## Milestone 12 — Static pole slots (no board reflow)
+## Milestone 12 — Static pole slots + 10 additional levels
 
 **Goal:** keep the board layout fixed when a completed pole is cleared.
 
@@ -384,6 +384,8 @@ A playable web game (mobile + desktop) with:
 - [x] Update rules/engine/hidden tests for the static board behavior.
 - [x] Update `PLAN.md`, `docs/LEVEL_TUNING.md`, and animation expectations.
 - [x] Verify all 8 curated prototype levels keep their optimal depths and fairness.
+- [x] Curate 10 additional levels (`proto-09`..`proto-18`, 4–6 types, 14–20 moves,
+  5 with hidden stacks) and expand `LEVELS` to 18 for UI, progress, and validation.
 
 ---
 
@@ -392,7 +394,7 @@ A playable web game (mobile + desktop) with:
 **Goal:** scale safely after prototype validates the feel.
 
 ### Tasks
-- [ ] Build/finish a level solver/validator CLI script (Node/TS) for offline curation.
+- [x] Build/finish a level solver/validator CLI script (`npm run validate:levels`) for offline curation.
 - [ ] Encode level format (JSON/TS) and validation checks:
   - solvable
   - no illegal initial state

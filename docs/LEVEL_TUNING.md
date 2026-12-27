@@ -11,16 +11,23 @@ Used to curate `src/game/levels.ts` and guide the 50-level MVP. Not shown in the
 - `countImmediateTraps(state)` — legal first moves that strand the player right away.
 - `countReachableTrapMoves(state)` — full reachable-state audit of dead-end moves.
 
-`tests/levels.test.ts` runs these checks on every curated level plus an engine
-playthrough of each optimal solution (pour → auto-clear → win).
+`npm run validate:levels` (`scripts/validate-levels.ts`) runs the full offline
+checks on the fixed pack: layout balance, zero immediate traps, exhaustive BFS
+solvability, and an engine playthrough of each optimal solution.
 
-## Prototype bands
+`tests/levels.test.ts` runs these checks on every curated level plus an engine
+playthrough of each optimal solution (pour → auto-clear → win), and audits
+reachable dead ends.
+
+## Bands (18 levels currently)
 
 | Band | Levels | Design intent |
 | --- | --- | --- |
 | easy | proto-01..03 | 2–3 donut types, 3–4 poles, 3–9 moves, **zero dead ends in the entire reachable state space** |
 | medium | proto-04..06 | 3–4 types, 4–6 poles, 11–15 moves, zero immediate traps, a few deeper dead ends |
-| challenge | proto-07..08 | 5 types, 6–7 poles, 17–19 moves, tighter spare-pole management |
+| challenge | proto-07..08 | 5 types, 6–7 poles, 17–19 moves, tighter parking management |
+| medium (extended) | proto-09..11 | 4–5 types, 6–8 poles, 14–16 moves, zero dead ends in the entire reachable state space |
+| challenge (extended) | proto-12..18 | 5–6 types, 6–8 poles, 17–20 moves, zero immediate traps; proto-18 adds a few deeper dead ends |
 
 ## Patterns learned
 
@@ -35,10 +42,14 @@ playthrough of each optimal solution (pour → auto-clear → win).
 - **Cleared poles stay in place as empty slots** (static board). Clears create
   fresh parking space rather than removing it; solver validation uses the real
   `playMove` rules, including this behavior.
-- **Difficulty ramp**: min-solution depth 3, 6, 9, 11, 13, 15, 17, 19 with
-  donut types 2→5 and spare poles generally tightening from 2 to 1.
-- **Hidden stacks**: pick a stack whose top run is not moveable at level start
-  (otherwise the `?` reveals immediately). `revealMoveableTopRuns` unlocks only
-  that stack's top run permanently once it has a legal pour; other stacks and
-  lower donuts are unaffected. Hiddenness never affects legality, so solver
-  results stay valid.
+- **Difficulty ramp**: prototype depths 3, 6, 9, 11, 13, 15, 17, 19 (2→5 types),
+  extended depths 14, 14, 16, 17, 17, 19, 19, 19, 19, 20 (4→6 types, 6–8 poles).
+  With static poles (cleared slots stay usable), the longest practical shortest
+  path for 6 types at capacity 4 is around 20–21 moves.
+- **Hidden stacks**: with a spare empty pole at start, every top run has a legal
+  pour, so a marked stack's top run reveals immediately and its lower donuts stay
+  `?` until they become moveable. `revealMoveableTopRuns` unlocks only that
+  stack's moveable top run permanently; other stacks and lower donuts are
+  unaffected. Hiddenness never affects legality, so solver results stay valid.
+  When choosing a hidden stack, prefer one whose lower `?` donuts stay hidden
+  for several moves along the optimal solution (e.g. `proto-10/11/13/15/16`).

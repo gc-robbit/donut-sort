@@ -1,5 +1,5 @@
 import { createGameState, playMove } from '../game/engine';
-import { PROTOTYPE_LEVELS } from '../game/levels';
+import { LEVELS } from '../game/levels';
 import { applyPour, getPourCount, getTopRun } from '../game/rules';
 import type { BoardState, GameStatus, MoveResult } from '../game/types';
 import { animateClear, animatePour, prefersReducedMotion } from './animations';
@@ -11,12 +11,12 @@ import { isLevelUnlocked, loadProgress, saveProgress, withCompletedLevel, withLa
 const DEFAULT_MESSAGE = 'Tap a pole, then tap a destination.';
 
 export function mountApp(root: HTMLDivElement): void {
-  const levelIds = PROTOTYPE_LEVELS.map((level) => level.id);
+  const levelIds = LEVELS.map((level) => level.id);
   let progress = loadProgress();
-  const savedIndex = PROTOTYPE_LEVELS.findIndex((level) => level.id === progress.lastLevelId);
+  const savedIndex = LEVELS.findIndex((level) => level.id === progress.lastLevelId);
   let levelIndex = savedIndex >= 0 ? savedIndex : 0;
 
-  let state: BoardState = createGameState(PROTOTYPE_LEVELS[levelIndex]);
+  let state: BoardState = createGameState(LEVELS[levelIndex]);
   let gameStatus: GameStatus = 'playing';
   let selectedPole: number | null = null;
   let invalidPole: number | null = null;
@@ -44,7 +44,7 @@ export function mountApp(root: HTMLDivElement): void {
   const shell = root.querySelector<HTMLElement>('.game-shell')!;
 
   function render(): void {
-    hudSlot.innerHTML = renderHud(levelIndex + 1, PROTOTYPE_LEVELS.length, gameStatus);
+    hudSlot.innerHTML = renderHud(levelIndex + 1, LEVELS.length, gameStatus);
     boardSlot.innerHTML = renderBoard(state, selectedPole, invalidPole);
     tableSlot.innerHTML = renderMonster();
     overlaySlot.innerHTML = renderOverlay({
@@ -53,7 +53,7 @@ export function mountApp(root: HTMLDivElement): void {
       completedLevelIds: progress.completedLevelIds,
       unlockedIndexes: levelIds.map((_, index) => isLevelUnlocked(progress, index, levelIds)),
       currentLevelIndex: levelIndex,
-      isLastLevel: levelIndex === PROTOTYPE_LEVELS.length - 1,
+      isLastLevel: levelIndex === LEVELS.length - 1,
     });
     statusEl.textContent = statusMessage;
     setControlsDisabled(animating);
@@ -123,13 +123,13 @@ export function mountApp(root: HTMLDivElement): void {
 
   function loadLevel(index: number): void {
     levelIndex = index;
-    state = createGameState(PROTOTYPE_LEVELS[levelIndex]);
+    state = createGameState(LEVELS[levelIndex]);
     gameStatus = 'playing';
     selectedPole = null;
     invalidPole = null;
     overlay = 'none';
     statusMessage = DEFAULT_MESSAGE;
-    progress = withLastLevel(progress, PROTOTYPE_LEVELS[levelIndex].id);
+    progress = withLastLevel(progress, LEVELS[levelIndex].id);
     saveProgress(progress);
     render();
   }
@@ -220,7 +220,7 @@ export function mountApp(root: HTMLDivElement): void {
     gameStatus = result.status;
 
     if (gameStatus === 'won') {
-      progress = withCompletedLevel(progress, PROTOTYPE_LEVELS[levelIndex].id);
+      progress = withCompletedLevel(progress, LEVELS[levelIndex].id);
       saveProgress(progress);
       statusMessage = 'Level complete! The blob monster is happy.';
       overlay = 'win';
@@ -251,7 +251,7 @@ export function mountApp(root: HTMLDivElement): void {
     void handlePoleTap(Number(pole.dataset.poleIndex));
   });
 
-  progress = withLastLevel(progress, PROTOTYPE_LEVELS[levelIndex].id);
+  progress = withLastLevel(progress, LEVELS[levelIndex].id);
   saveProgress(progress);
   render();
 }

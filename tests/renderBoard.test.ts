@@ -3,7 +3,7 @@ import { renderBoard } from '../src/ui/renderBoard';
 
 describe('renderBoard responsive columns', () => {
   it('uses one desktop column per pole', () => {
-    for (const count of [3, 4, 5, 6, 7]) {
+    for (const count of [3, 4, 5, 6, 7, 8]) {
       const html = renderBoard({ capacity: 4, poles: Array.from({ length: count }, () => []) }, null);
       expect(html).toContain(`--cols-desktop:${count}`);
     }
@@ -16,6 +16,7 @@ describe('renderBoard responsive columns', () => {
       [5, 3],
       [6, 3],
       [7, 4],
+      [8, 4],
     ]);
 
     for (const [count, mobileCols] of expected) {
