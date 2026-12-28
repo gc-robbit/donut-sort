@@ -111,7 +111,8 @@ export async function animateClear(
     if (!shell.querySelector('.flying-pole')) {
       monster.classList.remove('is-chomping');
     }
-    pole.style.visibility = '';
+    // Keep the source pole hidden: it was eaten, and later clear phases (e.g. leftover
+    // empty poles on win) must not reveal its old stack before the final render.
   }
 }
 
