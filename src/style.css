@@ -273,8 +273,7 @@ button:active {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 1rem;
-  min-height: 150px;
+  min-height: 132px;
 }
 
 .monster {
@@ -337,12 +336,6 @@ button:active {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
-}
-
-.table-label {
-  color: var(--muted);
-  font-size: 0.95rem;
-  padding-bottom: 1rem;
 }
 
 .overlay {
@@ -479,13 +472,7 @@ button:active {
   .table {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    min-height: 118px;
-    gap: 0.5rem;
-  }
-
-  .table-label {
-    font-size: 0.85rem;
-    padding-bottom: 0.25rem;
+    min-height: 102px;
   }
 
   .monster {

@@ -58,7 +58,6 @@ export function renderMonster(chomping = false): string {
           </g>
         </svg>
       </div>
-      <div class="table-label">The blob monster is ready for donuts.</div>
     </div>
   `;
 }
