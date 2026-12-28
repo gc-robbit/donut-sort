@@ -18,10 +18,12 @@ export interface LevelDef {
 
 export interface BoardState {
   readonly capacity: number;
-  /** Fixed pole slots; completed poles are emptied in place (no board reflow). */
+  /** Fixed pole slots; completed poles are emptied and retired in place (no board reflow). */
   readonly poles: readonly Pole[];
   /** Per-donut hidden flags, parallel to `poles`; omitted when no donuts are hidden. */
   readonly hidden?: readonly (readonly boolean[])[];
+  /** Poles cleared by the monster, parallel to `poles`: invisible, unusable spacers. */
+  readonly disabledPoles?: readonly boolean[];
 }
 
 export interface TopRun {
@@ -40,7 +42,7 @@ export type GameStatus = 'playing' | 'won' | 'stuck';
 export interface MoveResult {
   readonly state: BoardState;
   readonly pour: Pour;
-  /** Indexes of poles cleared/removed during this move, at their pre-clear positions. */
+  /** Indexes of poles retired during this move, at their pre-clear positions. */
   readonly clearedPoles: readonly number[];
   readonly status: GameStatus;
 }

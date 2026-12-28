@@ -39,9 +39,9 @@ reachable dead ends.
 - **No undo means fairness matters**: require zero immediate traps on every level;
   hold easy levels to zero traps across all reachable states. A few deeper traps
   are acceptable for medium/challenge as intentional difficulty.
-- **Cleared poles stay in place as empty slots** (static board). Clears create
-  fresh parking space rather than removing it; solver validation uses the real
-  `playMove` rules, including this behavior.
+- **Cleared poles stay in place as hidden, unusable spacers** (static board). They
+  preserve spacing but cannot be poured from/to after clearing; solver validation
+  uses the real `playMove` rules, including this behavior.
 - **Difficulty ramp**: prototype depths 3, 6, 9, 11, 13, 15, 17, 19 (2→5 types),
   extended depths 14, 14, 16, 17, 17, 19, 19, 19, 19, 20 (4→6 types, 6–8 poles).
   With static poles (cleared slots stay usable), the longest practical shortest

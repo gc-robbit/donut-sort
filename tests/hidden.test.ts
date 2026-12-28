@@ -89,11 +89,12 @@ describe('hidden stacks (per-stack hidden donuts)', () => {
     expect(poured.hidden?.[0]).toEqual([true]);
     expect(poured.hidden?.[2]).toEqual([false, false]);
 
-    // Stack 1 clears in place (board stays static), freeing an empty slot that
-    // makes stack 0's remaining hidden donut moveable, so it reveals too.
+    // Stack 1 clears into a retired spacer (no new parking space), so stack 0's
+    // remaining hidden donut stays hidden and cannot be poured anywhere.
     const moved = playMove(start, 0, 2).state;
     expect(moved.poles).toEqual([[2], [], [1, 1]]);
-    expect(isDonutHidden(moved, 0, 0)).toBe(false);
+    expect(moved.disabledPoles).toEqual([false, true, false]);
+    expect(isDonutHidden(moved, 0, 0)).toBe(true);
   });
 
   it('reveals a hidden top run in an explicit board state via revealMoveableTopRuns', () => {

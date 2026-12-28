@@ -1,4 +1,4 @@
-import { getTopRun, isDonutHidden } from '../game/rules';
+import { getTopRun, isDonutHidden, isPoleDisabled } from '../game/rules';
 import type { BoardState, DonutType, Pole, TopRun } from '../game/types';
 
 export function renderBoard(
@@ -20,6 +20,11 @@ export function renderBoard(
 }
 
 function renderPole(state: BoardState, pole: Pole, index: number, liftedRun: TopRun | null, invalid: boolean): string {
+  // A retired pole leaves only its grid cell behind: no pole art, no donuts, no interaction.
+  if (isPoleDisabled(state, index)) {
+    return '<div class="pole is-cleared" aria-hidden="true"></div>';
+  }
+
   const liftFrom = liftedRun ? pole.length - liftedRun.count : pole.length;
   const donuts = pole
     .map((donut, slot) => renderDonut(donut, slot >= liftFrom && liftedRun !== null, !isDonutHidden(state, index, slot)))

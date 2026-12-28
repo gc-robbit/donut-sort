@@ -238,7 +238,7 @@ To avoid unsolvable or frustrating boards (especially with no undo):
 - **Platform direction:** web/HTML5 for mobile + desktop.
 - **Core mechanic:** solid pieces with contiguous same-color run moves (**pour what fits**), Hanoi-like top-of-stack constraint.
 - **Theme:** mini donuts threaded on sugar-cane poles; cute/cartoonish style.
-- **Signature mechanic:** completed full same-type pole auto-clears immediately into an empty slot (static board layout).
+- **Signature mechanic:** completed full same-type pole auto-clears immediately; the slot stays as hidden spacing only (not reusable).
 - **Clear animation direction:** completed pole goes into a large hungry friendly blob monster at the bottom of the table (cute/comedic). Concept art added (`friendly-donut-eating-monster-from-nanobanana.jpg`); prototype can use a simple SVG/CSS blob placeholder for easier animation.
 - **Controls (MVP):** tap-to-select source pole, then tap destination. Selected top run lifts slightly along cane as visual cue. No drag in MVP.
 - **Failure rule (MVP):** fail only when no legal moves remain. Show stuck state with fast Retry / Back to Levels.

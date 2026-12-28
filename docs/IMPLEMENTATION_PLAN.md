@@ -136,7 +136,7 @@ A playable web game (mobile + desktop) with:
 - [x] Auto-clear empties the completed pole in place (static board layout).
 - [x] Win detected when all donuts cleared.
 - [x] Stuck detected when no legal moves remain but not won.
-- [x] Clearing a pole can change available moves (empty parking slot appears).
+- [x] Clearing a pole changes available moves (the cleared pole becomes a hidden, unusable spacer; only spacing remains).
 
 ### Suggested test setup
 - [ ] Use Vitest (simple with Vite) or Node test runner + tsx.
@@ -431,7 +431,7 @@ This gets a playable prototype early, before investing in polish.
 - **Animation/state desync:** UI animates one move while logic applies another. Mitigate with input lock + state derived from engine output.
 - **Clear timing bugs:** clearing mid-render can orphan DOM nodes. Mitigate with explicit animation phases.
 - **Partial-pour edge cases:** destination almost full. Mitigate with unit tests.
-- **Board reflow:** cleared poles stay as static empty slots, so no layout jumps.
+- **Board reflow:** cleared poles stay as static hidden spacers, so no layout jumps and no reuse.
 - **Unfair levels (no undo):** prototype levels must be hand-checked/solver-checked.
 
 ---

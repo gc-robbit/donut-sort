@@ -125,6 +125,12 @@ button:active {
   background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0));
 }
 
+/* Retired poles keep their grid cell (spacing) but vanish from sight and interaction. */
+.pole.is-cleared {
+  background: none;
+  pointer-events: none;
+}
+
 .pole-stack {
   width: 100%;
   min-height: var(--stack-min-height);

@@ -22,8 +22,14 @@ export function canPour(state: BoardState, from: number, to: number): boolean {
   return computePourCount(state, from, to) > 0;
 }
 
+/** Whether a pole slot has been retired by the monster (invisible, unusable spacer). */
+export function isPoleDisabled(state: BoardState, index: number): boolean {
+  return state.disabledPoles?.[index] === true;
+}
+
 function computePourCount(state: BoardState, from: number, to: number): number {
   if (from === to) return 0;
+  if (isPoleDisabled(state, from) || isPoleDisabled(state, to)) return 0;
 
   const source = state.poles[from];
   const destination = state.poles[to];
@@ -68,7 +74,7 @@ export function applyPour(state: BoardState, from: number, to: number): {
   }
 
   return {
-    state: { ...state, poles: nextPoles, hidden: nextHidden },
+    state: { ...state, poles: nextPoles, hidden: nextHidden, disabledPoles: state.disabledPoles },
     pour: { from, to, count },
   };
 }
@@ -80,7 +86,7 @@ export function isPoleComplete(pole: Pole, capacity: number): boolean {
   return pole.every((donut) => donut === first);
 }
 
-/** Clear all completed poles in place (leave empty slots); returns updated state and their indexes. */
+/** Retire all completed poles in place (leave hidden, unusable spacers); returns state and their indexes. */
 export function clearCompletedPoles(state: BoardState): {
   state: BoardState;
   clearedPoles: readonly number[];
@@ -88,6 +94,7 @@ export function clearCompletedPoles(state: BoardState): {
   const clearedPoles: number[] = [];
 
   state.poles.forEach((pole, index) => {
+    if (isPoleDisabled(state, index)) return;
     if (isPoleComplete(pole, state.capacity)) {
       clearedPoles.push(index);
     }
@@ -101,6 +108,10 @@ export function clearCompletedPoles(state: BoardState): {
     clearedPoles.includes(index) ? [] : pole,
   );
 
+  const nextDisabled = state.poles.map((_, index) =>
+    state.disabledPoles?.[index] === true || clearedPoles.includes(index),
+  );
+
   let nextHidden = state.hidden;
   if (state.hidden) {
     nextHidden = state.hidden.map((flags, index) =>
@@ -110,7 +121,7 @@ export function clearCompletedPoles(state: BoardState): {
   }
 
   return {
-    state: { ...state, poles: nextPoles, hidden: nextHidden },
+    state: { ...state, poles: nextPoles, hidden: nextHidden, disabledPoles: nextDisabled },
     clearedPoles,
   };
 }

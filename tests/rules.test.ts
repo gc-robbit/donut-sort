@@ -7,6 +7,7 @@ import {
   getTopRun,
   hasAnyLegalMove,
   isPoleComplete,
+  isPoleDisabled,
   isWin,
 } from '../src/game/rules';
 import type { BoardState } from '../src/game/types';
@@ -65,6 +66,21 @@ describe('canPour / getPourCount', () => {
     const state = board([[1, 0, 0], [0]]);
     expect(getPourCount(state, 0, 1)).toBe(2);
   });
+
+  it('disallows pouring from or to a retired (disabled) pole', () => {
+    const state: BoardState = {
+      capacity: 4,
+      poles: [[0, 0], [], [0]],
+      disabledPoles: [false, true, false],
+    };
+    expect(isPoleDisabled(state, 1)).toBe(true);
+    expect(isPoleDisabled(state, 0)).toBe(false);
+    expect(canPour(state, 0, 1)).toBe(false);
+    expect(canPour(state, 1, 2)).toBe(false);
+    expect(getPourCount(state, 0, 1)).toBe(0);
+    expect(getPourCount(state, 1, 2)).toBe(0);
+    expect(canPour(state, 0, 2)).toBe(true);
+  });
 });
 
 describe('applyPour', () => {
@@ -100,21 +116,36 @@ describe('isPoleComplete / clearCompletedPoles', () => {
     expect(isPoleComplete([], 0)).toBe(false);
   });
 
-  it('clears completed poles in place and reports their indexes', () => {
+  it('retires completed poles in place and reports their indexes', () => {
     const state = board([[0, 0, 0, 0], [1, 2], []]);
     const result = clearCompletedPoles(state);
 
     expect(result.clearedPoles).toEqual([0]);
     expect(result.state.poles).toEqual([[], [1, 2], []]);
+    expect(result.state.disabledPoles).toEqual([true, false, false]);
     expect(state.poles).toHaveLength(3);
   });
 
-  it('can clear multiple completed poles while keeping board size static', () => {
+  it('can retire multiple completed poles while keeping board size static', () => {
     const state = board([[0, 0], [1, 1]], 2);
     const result = clearCompletedPoles(state);
 
     expect(result.clearedPoles).toEqual([0, 1]);
     expect(result.state.poles).toEqual([[], []]);
+    expect(result.state.disabledPoles).toEqual([true, true]);
+    expect(hasAnyLegalMove(result.state)).toBe(false);
+    expect(isWin(result.state)).toBe(true);
+  });
+
+  it('never re-enables already retired poles when clearing another pole', () => {
+    const state: BoardState = {
+      capacity: 2,
+      poles: [[], [1, 1], [1]],
+      disabledPoles: [true, false, false],
+    };
+    const result = clearCompletedPoles(state);
+    expect(result.clearedPoles).toEqual([1]);
+    expect(result.state.disabledPoles).toEqual([true, true, false]);
   });
 });
 

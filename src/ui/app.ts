@@ -1,6 +1,6 @@
 import { createGameState, playMove } from '../game/engine';
 import { LEVELS } from '../game/levels';
-import { applyPour, getPourCount, getTopRun } from '../game/rules';
+import { applyPour, getPourCount, getTopRun, isPoleDisabled } from '../game/rules';
 import type { BoardState, GameStatus, MoveResult } from '../game/types';
 import { animateClear, animatePour, prefersReducedMotion } from './animations';
 import { renderBoard } from './renderBoard';
@@ -99,6 +99,7 @@ export function mountApp(root: HTMLDivElement): void {
     if (!board) return;
 
     board.querySelectorAll<HTMLElement>('.pole').forEach((poleEl) => {
+      if (poleEl.dataset.poleIndex === undefined) return;
       const index = Number(poleEl.dataset.poleIndex);
       poleEl.classList.toggle('is-selected', index === selectedPole);
       poleEl.classList.toggle('is-invalid', index === invalidPole);
@@ -157,7 +158,7 @@ export function mountApp(root: HTMLDivElement): void {
   }
 
   async function handlePoleTap(index: number): Promise<void> {
-    if (animating) return;
+    if (animating || isPoleDisabled(state, index)) return;
     invalidPole = null;
 
     if (gameStatus !== 'playing') {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGameState, isStuck, playMove, resolveStatus } from '../src/game/engine';
-import { hasAnyLegalMove } from '../src/game/rules';
+import { hasAnyLegalMove, isPoleDisabled } from '../src/game/rules';
 import type { LevelDef } from '../src/game/types';
 
 function level(poles: number[][], capacity = 4, id = 'test'): LevelDef {
@@ -38,17 +38,31 @@ describe('playMove', () => {
     expect(result.status).toBe('won');
   });
 
-  it('keeps cleared poles as empty slots so board layout stays static', () => {
-    const state = createGameState(level([[1, 0, 0], [0, 0], [1, 1]], 3));
+  it('retires cleared poles in place (hidden spacer, no reuse) so board layout stays static', () => {
+    const state = createGameState(level([[1, 0, 0], [0, 0], [1, 1], []], 3));
     expect(hasAnyLegalMove(state)).toBe(true);
 
     const result = playMove(state, 0, 1);
 
     expect(result.clearedPoles).toEqual([1]);
-    expect(result.state.poles).toEqual([[1, 0], [], [1, 1]]);
-    // The cleared pole remains as an empty parking slot, so board size and moves are stable.
+    expect(result.state.poles).toEqual([[1, 0], [], [1, 1], []]);
+    expect(result.state.disabledPoles).toEqual([false, true, false, false]);
+    expect(isPoleDisabled(result.state, 1)).toBe(true);
+    // The cleared slot stays as a spacer but cannot be poured onto or from.
+    expect(() => playMove(result.state, 0, 1)).toThrow(/Illegal pour/);
+    expect(() => playMove(result.state, 1, 3)).toThrow(/Illegal pour/);
     expect(result.status).toBe('playing');
     expect(hasAnyLegalMove(result.state)).toBe(true);
+  });
+
+  it('can become stuck when retiring poles removes the last usable parking slot', () => {
+    const state = createGameState(level([[1, 0, 0], [0, 0], [1, 1, 2]], 3));
+    const result = playMove(state, 0, 1);
+
+    expect(result.clearedPoles).toEqual([1]);
+    expect(result.state.disabledPoles).toEqual([false, true, false]);
+    expect(result.status).toBe('stuck');
+    expect(hasAnyLegalMove(result.state)).toBe(false);
   });
 
   it('throws on an illegal move', () => {

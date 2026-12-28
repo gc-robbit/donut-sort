@@ -1,4 +1,4 @@
-import { applyPour, canPour, clearCompletedPoles, getPourCount, getTopRun, hasAnyLegalMove, isWin } from './rules';
+import { applyPour, canPour, clearCompletedPoles, getPourCount, getTopRun, hasAnyLegalMove, isPoleDisabled, isWin } from './rules';
 import type { BoardState, Pour } from './types';
 
 export interface SolveResult {
@@ -9,15 +9,19 @@ export interface SolveResult {
   readonly exhausted: boolean;
 }
 
-/** Canonical key for a board: poles are interchangeable, so sort their contents. */
+/** Canonical key for a board: poles are interchangeable, so sort their contents + flags. */
 export function stateKey(state: BoardState): string {
-  const hiddenKey = state.hidden
-    ? state.hidden
-        .map((flags, index) => `${state.poles[index].join(',')}:${flags.map((f) => (f ? '?' : '.')).join('')}`)
-        .sort()
-        .join('|')
-    : state.poles.map((pole) => pole.join(',')).sort().join('|');
-  return hiddenKey;
+  return state.poles
+    .map((pole, index) => {
+      const content = pole.join(',');
+      const disabled = isPoleDisabled(state, index) ? ':x' : '';
+      const hidden = state.hidden
+        ? `:${state.hidden[index].map((f) => (f ? '?' : '.')).join('')}`
+        : '';
+      return `${content}${disabled}${hidden}`;
+    })
+    .sort()
+    .join('|');
 }
 
 /**

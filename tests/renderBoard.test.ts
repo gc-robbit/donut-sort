@@ -36,4 +36,15 @@ describe('renderBoard responsive columns', () => {
     expect(html).not.toContain('pole-label');
     expect(html).toContain('aria-label="Pole 1"');
   });
+
+  it('renders retired poles as invisible spacers (no pole art, no donuts)', () => {
+    const html = renderBoard(
+      { capacity: 4, poles: [[0], [], [1]], disabledPoles: [false, true, false] },
+      null,
+    );
+    expect(html).toContain('class="pole is-cleared" aria-hidden="true"');
+    expect((html.match(/class="pole is-cleared"/g) ?? []).length).toBe(1);
+    expect((html.match(/data-pole-index="/g) ?? []).length).toBe(2);
+    expect((html.match(/class="donut /g) ?? []).length).toBe(2);
+  });
 });
