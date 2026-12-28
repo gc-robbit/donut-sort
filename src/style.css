@@ -183,8 +183,11 @@ button:active {
   position: relative;
   z-index: 1;
   background: linear-gradient(180deg, #f6cd96 0%, #e3ab6d 100%);
-  box-shadow: 0 3px 0 rgba(92, 50, 25, 0.16), inset 0 -3px 0 rgba(150, 90, 45, 0.14);
-  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+  /* Punch a real hole through dough + icing so the sugar-cane shows through. */
+  -webkit-mask: radial-gradient(ellipse 11% 16% at 50% 52%, transparent 94%, #000 100%);
+  mask: radial-gradient(ellipse 11% 16% at 50% 52%, transparent 94%, #000 100%);
+  filter: drop-shadow(0 2px 1px rgba(92, 50, 25, 0.16));
+  transition: transform 140ms ease-out, filter 140ms ease-out;
 }
 
 /* Icing cap with a soft drip edge and flavor-specific toppings. */
@@ -198,25 +201,26 @@ button:active {
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
 
-/* Donut hole. */
+/* Inner rim framing the hole (the hole itself is cut out by the mask above). */
 .donut::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 52%;
-  width: 24%;
-  height: 36%;
+  width: 26%;
+  height: 40%;
+  box-sizing: border-box;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  background: #fff8ef;
-  border: 2px solid rgba(130, 78, 40, 0.3);
-  box-shadow: inset 0 1px 2px rgba(90, 50, 25, 0.2);
+  background: transparent;
+  border: 2px solid rgba(130, 78, 40, 0.32);
+  box-shadow: inset 0 1px 2px rgba(90, 50, 25, 0.22), 0 1px 0 rgba(255, 255, 255, 0.35);
   z-index: 2;
 }
 
 .donut.is-lifted {
   transform: translateY(-10px);
-  box-shadow: 0 8px 0 rgba(92, 50, 25, 0.14), 0 10px 14px rgba(92, 50, 25, 0.12);
+  filter: drop-shadow(0 7px 5px rgba(92, 50, 25, 0.22));
 }
 
 /* Distinct icing + topping pattern per flavor: color is never the only cue. */
@@ -272,7 +276,9 @@ button:active {
   font-weight: 800;
   font-size: 1rem;
   line-height: 1;
-  box-shadow: none;
+  -webkit-mask: none;
+  mask: none;
+  filter: drop-shadow(0 2px 1px rgba(92, 50, 25, 0.12));
 }
 
 .donut.is-hidden::before,
