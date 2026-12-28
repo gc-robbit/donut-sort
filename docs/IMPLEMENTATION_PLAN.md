@@ -133,7 +133,8 @@ A playable web game (mobile + desktop) with:
 - [ ] Pour-what-fits moves partial run when destination has limited space.
 - [ ] Pour count is capped by destination free space.
 - [ ] Completed pole is detected only when full + uniform.
-- [x] Auto-clear empties the completed pole in place (static board layout).
+- [x] Auto-clear empties and retires the completed pole in place (static board layout).
+- [x] On win, any leftover empty poles are also eaten by the monster and retired in place.
 - [x] Win detected when all donuts cleared.
 - [x] Stuck detected when no legal moves remain but not won.
 - [x] Clearing a pole changes available moves (the cleared pole becomes a hidden, unusable spacer; only spacing remains).
@@ -239,7 +240,7 @@ A playable web game (mobile + desktop) with:
   - completed pole highlights briefly
   - pole+donuts slide/drop toward blob monster
   - blob monster chomp (mouth open/close + small bounce)
-  - pole empties in place (board layout stays static)
+  - pole retires in place as a hidden spacer (board layout stays static); on win, leftover empty poles also slide into the monster
 - [ ] **Invalid move feedback:** gentle snap-back.
 - [ ] **Win/stuck feedback:** simple overlay/message panel.
 
@@ -376,16 +377,20 @@ A playable web game (mobile + desktop) with:
 
 ### Rule
 - Completing a full uniform pole empties that pole in place instead of removing
-  the slot from the board. The cleared slot stays usable as empty parking space,
-  and the rendered grid never resizes or reflows.
+  the slot from the board. The cleared pole is retired as a hidden, unusable
+  spacer (only its grid spacing remains, never reusable parking space), and the
+  rendered grid never resizes or reflows.
+- On win (all donuts cleared), any remaining empty poles are also eaten by the
+  monster and retired into hidden spacers.
 
 ### Tasks
-- [x] `clearCompletedPoles` empties completed poles in place and clears their hidden flags.
-- [x] Update rules/engine/hidden tests for the static board behavior.
+- [x] `clearCompletedPoles` empties and retires completed poles in place (`disabledPoles`) and clears their hidden flags.
+- [x] Update rules/engine/hidden tests for retired poles (hidden, unusable spacers).
 - [x] Update `PLAN.md`, `docs/LEVEL_TUNING.md`, and animation expectations.
-- [x] Verify all 8 curated prototype levels keep their optimal depths and fairness.
+- [x] Replace `proto-15`/`proto-16` (which relied on reusable cleared slots) and re-verify all 18 curated levels.
 - [x] Curate 10 additional levels (`proto-09`..`proto-18`, 4–6 types, 14–20 moves,
   5 with hidden stacks) and expand `LEVELS` to 18 for UI, progress, and validation.
+- [x] `retireEmptyPoles` retires leftover empty poles on win and animates them flying into the monster.
 
 ---
 

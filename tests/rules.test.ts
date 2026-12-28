@@ -9,6 +9,7 @@ import {
   isPoleComplete,
   isPoleDisabled,
   isWin,
+  retireEmptyPoles,
 } from '../src/game/rules';
 import type { BoardState } from '../src/game/types';
 
@@ -146,6 +147,33 @@ describe('isPoleComplete / clearCompletedPoles', () => {
     const result = clearCompletedPoles(state);
     expect(result.clearedPoles).toEqual([1]);
     expect(result.state.disabledPoles).toEqual([true, true, false]);
+  });
+});
+
+describe('retireEmptyPoles', () => {
+  it('retires only active empty poles and keeps already-retired spacers and non-empty poles', () => {
+    const state: BoardState = {
+      capacity: 2,
+      poles: [[], [0, 1], [], []],
+      disabledPoles: [true, false, false, false],
+    };
+    const result = retireEmptyPoles(state);
+
+    expect(result.retiredPoles).toEqual([2, 3]);
+    expect(result.state.poles).toEqual([[], [0, 1], [], []]);
+    expect(result.state.disabledPoles).toEqual([true, false, true, true]);
+    expect(result.state.poles).toHaveLength(4);
+  });
+
+  it('creates a full disabledPoles array and is a no-op when nothing active is empty', () => {
+    const partial: BoardState = { capacity: 2, poles: [[], [1]] };
+    const result = retireEmptyPoles(partial);
+    expect(result.retiredPoles).toEqual([0]);
+    expect(result.state.disabledPoles).toEqual([true, false]);
+
+    const again = retireEmptyPoles(result.state);
+    expect(again.state).toBe(result.state);
+    expect(again.retiredPoles).toEqual([]);
   });
 });
 

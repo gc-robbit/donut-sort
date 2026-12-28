@@ -44,7 +44,7 @@ export function renderOverlay(ctx: OverlayContext): string {
   const body = isWin
     ? ctx.isLastLevel
       ? 'All levels cleared! The blob monster is full.'
-      : 'The blob monster enjoyed those donuts.'
+      : 'The blob monster ate every donut and even the spare poles.'
     : 'There are no legal pours left. Give it another try.';
 
   const nextButton = isWin && !ctx.isLastLevel

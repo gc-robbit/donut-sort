@@ -54,6 +54,10 @@ for (const level of LEVELS) {
   });
   check(isWin(state), `${level.id} solution did not finish won`);
   check(clears === counts.size, `${level.id} cleared ${clears} poles (expected ${counts.size})`);
+  check(
+    state.disabledPoles?.length === level.poles.length && state.disabledPoles.every(Boolean),
+    `${level.id} left uneaten empty poles on win`,
+  );
 
   const hiddenStart = start.hidden?.flat().filter(Boolean).length ?? 0;
   console.log(

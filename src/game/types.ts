@@ -42,7 +42,9 @@ export type GameStatus = 'playing' | 'won' | 'stuck';
 export interface MoveResult {
   readonly state: BoardState;
   readonly pour: Pour;
-  /** Indexes of poles retired during this move, at their pre-clear positions. */
+  /** Indexes of completed poles retired during this move, at their pre-clear positions. */
   readonly clearedPoles: readonly number[];
+  /** Indexes of leftover empty poles eaten by the monster on win during this move. */
+  readonly eatenEmptyPoles: readonly number[];
   readonly status: GameStatus;
 }

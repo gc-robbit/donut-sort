@@ -1,4 +1,4 @@
-import { build } from 'esbuild';
+import { build } from 'rolldown';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,18 +14,21 @@ if (!entry) {
 process.argv = [process.argv[0], entry, ...process.argv.slice(3)];
 
 const result = await build({
-  entryPoints: [entry],
-  bundle: true,
+  input: entry,
   platform: 'node',
-  format: 'esm',
   write: false,
-  logLevel: 'error',
+  logLevel: 'silent',
 });
+
+const chunk = result.output.find((output) => output.type === 'chunk');
+if (!chunk) {
+  throw new Error(`No output chunk generated for ${entry}`);
+}
 
 const dir = await mkdtemp(join(tmpdir(), 'donut-sort-ts-'));
 const file = join(dir, 'entry.mjs');
 try {
-  await writeFile(file, result.outputFiles[0].text);
+  await writeFile(file, chunk.code);
   await import(pathToFileURL(file).href);
 } finally {
   await rm(dir, { recursive: true, force: true });

@@ -155,6 +155,13 @@ export function mountApp(root: HTMLDivElement): void {
     for (const poleIndex of result.clearedPoles) {
       await animateClear(shell, pouredBoard, poleIndex, monster);
     }
+    if (result.eatenEmptyPoles.length > 0) {
+      await Promise.all(
+        result.eatenEmptyPoles.map((poleIndex, i) =>
+          animateClear(shell, pouredBoard, poleIndex, monster, 240, i * 60),
+        ),
+      );
+    }
   }
 
   async function handlePoleTap(index: number): Promise<void> {
@@ -208,7 +215,8 @@ export function mountApp(root: HTMLDivElement): void {
     invalidPole = null;
     animating = true;
     setControlsDisabled(true);
-    statusEl.textContent = result.clearedPoles.length > 0 ? 'Chomp!' : 'Pouring…';
+    statusEl.textContent =
+      result.clearedPoles.length > 0 || result.eatenEmptyPoles.length > 0 ? 'Chomp!' : 'Pouring…';
     updateSelectionVisuals();
 
     try {

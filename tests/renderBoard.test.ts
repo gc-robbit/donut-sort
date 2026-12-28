@@ -47,4 +47,15 @@ describe('renderBoard responsive columns', () => {
     expect((html.match(/data-pole-index="/g) ?? []).length).toBe(2);
     expect((html.match(/class="donut /g) ?? []).length).toBe(2);
   });
+
+  it('renders only invisible spacers after win once the monster has eaten all poles', () => {
+    const html = renderBoard(
+      { capacity: 4, poles: [[], [], []], disabledPoles: [true, true, true] },
+      null,
+    );
+    expect((html.match(/<div class="pole is-cleared" aria-hidden="true"><\/div>/g) ?? []).length).toBe(3);
+    expect(html).not.toContain('data-pole-index');
+    expect(html).not.toContain('role="button"');
+    expect(html).not.toContain('donut');
+  });
 });

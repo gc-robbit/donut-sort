@@ -42,10 +42,13 @@ reachable dead ends.
 - **Cleared poles stay in place as hidden, unusable spacers** (static board). They
   preserve spacing but cannot be poured from/to after clearing; solver validation
   uses the real `playMove` rules, including this behavior.
+- **Win cleanup**: on the winning move, any remaining empty poles are also eaten by
+  the monster and retired as spacers. Because this only triggers once `isWin` holds,
+  it never affects solvability or parking space during play.
 - **Difficulty ramp**: prototype depths 3, 6, 9, 11, 13, 15, 17, 19 (2→5 types),
   extended depths 14, 14, 16, 17, 17, 19, 19, 19, 19, 20 (4→6 types, 6–8 poles).
-  With static poles (cleared slots stay usable), the longest practical shortest
-  path for 6 types at capacity 4 is around 20–21 moves.
+  With retired poles (cleared slots stay unusable), the longest practical shortest
+  path for 6 types at capacity 4 is around 19–20 moves.
 - **Hidden stacks**: with a spare empty pole at start, every top run has a legal
   pour, so a marked stack's top run reveals immediately and its lower donuts stay
   `?` until they become moveable. `revealMoveableTopRuns` unlocks only that

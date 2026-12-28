@@ -29,13 +29,46 @@ describe('playMove', () => {
     expect(result.status).toBe('playing');
   });
 
-  it('resolves a win when the last donuts are cleared', () => {
+  it('resolves a win when the last donuts are cleared and the monster eats leftover empty poles', () => {
     const state = createGameState(level([[0], [0], []], 2));
     const result = playMove(state, 0, 1);
 
     expect(result.clearedPoles).toEqual([1]);
+    expect(result.eatenEmptyPoles).toEqual([0, 2]);
     expect(result.state.poles).toEqual([[], [], []]);
+    expect(result.state.disabledPoles).toEqual([true, true, true]);
     expect(result.status).toBe('won');
+  });
+
+  it('eats leftover empty poles on win without counting them as completed-pole clears', () => {
+    const state = createGameState(level([[0], [0], [], []], 2));
+    const result = playMove(state, 0, 1);
+
+    expect(result.clearedPoles).toEqual([1]);
+    expect(result.eatenEmptyPoles).toEqual([0, 2, 3]);
+    expect(result.state.disabledPoles).toEqual([true, true, true, true]);
+    expect(result.status).toBe('won');
+  });
+
+  it('only eats remaining empty poles on the final winning move, not mid-level', () => {
+    const state = createGameState(level([[0, 1], [1, 0], []], 2));
+
+    const first = playMove(state, 0, 2);
+    expect(first.clearedPoles).toEqual([]);
+    expect(first.eatenEmptyPoles).toEqual([]);
+
+    const second = playMove(first.state, 1, 0);
+    expect(second.clearedPoles).toEqual([0]);
+    expect(second.eatenEmptyPoles).toEqual([]);
+    expect(second.state.disabledPoles).toEqual([true, false, false]);
+    expect(second.status).toBe('playing');
+
+    const third = playMove(second.state, 1, 2);
+    expect(third.clearedPoles).toEqual([2]);
+    expect(third.eatenEmptyPoles).toEqual([1]);
+    expect(third.state.poles).toEqual([[], [], []]);
+    expect(third.state.disabledPoles).toEqual([true, true, true]);
+    expect(third.status).toBe('won');
   });
 
   it('retires cleared poles in place (hidden spacer, no reuse) so board layout stays static', () => {

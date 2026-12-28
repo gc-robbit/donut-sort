@@ -60,13 +60,17 @@ export async function animatePour(
   });
 }
 
-/** Animate a completed pole sliding/dropping into the blob monster, with a chomp. */
+/**
+ * Animate a pole (completed stack or leftover empty sugar-cane pole) sliding/dropping
+ * into the blob monster, with a chomp. Pass `delay` to stagger parallel clears.
+ */
 export async function animateClear(
   shell: HTMLElement,
   board: HTMLElement,
   poleIndex: number,
   monster: HTMLElement,
   duration = 240,
+  delay = 0,
 ): Promise<void> {
   const pole = board.querySelector<HTMLElement>(`.pole[data-pole-index="${poleIndex}"]`);
   const stack = pole?.querySelector<HTMLElement>('.pole-stack');
@@ -89,22 +93,24 @@ export async function animateClear(
   const dx = monsterRect.left + monsterRect.width / 2 - (stackRect.left + stackRect.width / 2);
   const dy = monsterRect.top + monsterRect.height * 0.55 - (stackRect.top + stackRect.height / 2);
 
-  const chompTimer = window.setTimeout(() => monster.classList.add('is-chomping'), duration * 0.45);
+  const chompTimer = window.setTimeout(() => monster.classList.add('is-chomping'), delay + duration * 0.45);
   const animation = clone.animate(
     [
       { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 0 },
       { transform: `translate(${dx}px, ${dy}px) scale(0.5)`, opacity: 1, offset: 0.72 },
       { transform: `translate(${dx}px, ${dy + 12}px) scale(0.18)`, opacity: 0, offset: 1 },
     ],
-    { duration, easing: 'ease-in', fill: 'forwards' },
+    { duration, delay, easing: 'ease-in', fill: 'both' },
   );
 
   try {
     await animation.finished;
   } finally {
     window.clearTimeout(chompTimer);
-    monster.classList.remove('is-chomping');
     clone.remove();
+    if (!shell.querySelector('.flying-pole')) {
+      monster.classList.remove('is-chomping');
+    }
     pole.style.visibility = '';
   }
 }

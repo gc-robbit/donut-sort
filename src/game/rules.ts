@@ -126,6 +126,44 @@ export function clearCompletedPoles(state: BoardState): {
   };
 }
 
+/**
+ * Retire all remaining active empty poles (the monster eats leftover poles on win).
+ * Returns the updated state and the indexes of poles retired by this call.
+ */
+export function retireEmptyPoles(state: BoardState): {
+  state: BoardState;
+  retiredPoles: readonly number[];
+} {
+  const retiredPoles: number[] = [];
+
+  state.poles.forEach((pole, index) => {
+    if (!isPoleDisabled(state, index) && pole.length === 0) {
+      retiredPoles.push(index);
+    }
+  });
+
+  if (retiredPoles.length === 0) {
+    return { state, retiredPoles };
+  }
+
+  const nextDisabled = state.poles.map((_, index) =>
+    state.disabledPoles?.[index] === true || retiredPoles.includes(index),
+  );
+
+  let nextHidden = state.hidden;
+  if (state.hidden) {
+    nextHidden = state.hidden.map((flags, index) =>
+      retiredPoles.includes(index) ? flags.map(() => false) : flags,
+    );
+    if (!nextHidden.some((flags) => flags.some(Boolean))) nextHidden = undefined;
+  }
+
+  return {
+    state: { ...state, hidden: nextHidden, disabledPoles: nextDisabled },
+    retiredPoles,
+  };
+}
+
 /** Win when all donuts have been cleared (no remaining poles with donuts). */
 export function isWin(state: BoardState): boolean {
   return state.poles.every((pole) => pole.length === 0);

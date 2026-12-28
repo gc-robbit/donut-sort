@@ -1,4 +1,4 @@
-import { applyPour, clearCompletedPoles, getPourCount, hasAnyLegalMove, isWin, revealMoveableTopRuns } from './rules';
+import { applyPour, clearCompletedPoles, getPourCount, hasAnyLegalMove, isWin, retireEmptyPoles, revealMoveableTopRuns } from './rules';
 import type { BoardState, GameStatus, LevelDef, MoveResult } from './types';
 
 /** Create a fresh game state from a level definition. */
@@ -17,7 +17,7 @@ export function createGameState(level: LevelDef): BoardState {
   });
 }
 
-/** Play one legal move, then auto-clear completed poles, reveal unlocked top runs, and resolve status. */
+/** Play one legal move, auto-clear completed poles (and on win eat leftover empty poles), reveal unlocked runs, and resolve status. */
 export function playMove(state: BoardState, from: number, to: number): MoveResult {
   if (getPourCount(state, from, to) === 0) {
     throw new Error(`Illegal pour from pole ${from} to pole ${to}`);
@@ -25,13 +25,22 @@ export function playMove(state: BoardState, from: number, to: number): MoveResul
 
   const poured = applyPour(state, from, to);
   const cleared = clearCompletedPoles(poured.state);
-  const nextState = revealMoveableTopRuns(cleared.state);
+  let nextState = revealMoveableTopRuns(cleared.state);
+  let eatenEmptyPoles: readonly number[] = [];
+
+  if (isWin(nextState)) {
+    const eaten = retireEmptyPoles(nextState);
+    nextState = eaten.state;
+    eatenEmptyPoles = eaten.retiredPoles;
+  }
+
   const status = resolveStatus(nextState);
 
   return {
     state: nextState,
     pour: poured.pour,
     clearedPoles: cleared.clearedPoles,
+    eatenEmptyPoles,
     status,
   };
 }

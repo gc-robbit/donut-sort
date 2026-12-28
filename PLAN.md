@@ -27,8 +27,8 @@ A calm, tactile color-sorting puzzle inspired by Tower of Hanoi, but played acro
    - an **empty** stack/pole, or
    - a stack whose **top piece is the same color/type**
 4. You cannot exceed stack capacity. **Pour what fits:** if the destination has room for only part of the selected run, move as many pieces as fit (from the bottom of that run upward) in one action.
-5. **Completion:** when a stack becomes a full, uniform set (`C` pieces, all same color/type), it **auto-clears immediately** into an empty pole slot (board layout stays static; no reflow).
-6. **Win condition:** all pieces have been cleared (board empty), or equivalently no unsolved stacks remain.
+5. **Completion:** when a stack becomes a full, uniform set (`C` pieces, all same color/type), it **auto-clears immediately**: the monster eats its donuts and retires the pole as a hidden, unusable spacer (board layout stays static; no reflow).
+6. **Win condition:** all pieces have been cleared (all poles empty). On win, any remaining empty poles (spares never filled or poles emptied by pouring) are also **eaten by the monster** and retired into hidden spacers.
 
 This keeps the Hanoi-like “top of stack only” constraint while making moves feel fluid and reducing tedious single-piece transfers.
 
@@ -63,12 +63,12 @@ Pick 1–2 for identity; keep MVP simple.
 ### Proposed theme/mechanic (current favorite)
 
 - **Theme:** mini donuts threaded onto sugar-cane poles.
-- **Signature mechanic:** when a pole contains a **complete, uniform set** (all same donut type/color and pole is full to capacity), it **auto-clears immediately** into an empty slot (the pole stays in place; the board does not resize).
-- **Clear animation (direction):** the completed pole/donut stack drops or slides into a large hungry character/prop at the bottom of the table (e.g. a friendly monster, cookie jar creature, or donut-loving mascot), with a quick chomp/swallow and a satisfying sound.
+- **Signature mechanic:** when a pole contains a **complete, uniform set** (all same donut type/color and pole is full to capacity), it **auto-clears immediately**: the pole is retired in place as a hidden, unusable spacer (the board does not resize or reflow).
+- **Clear animation (direction):** the completed pole/donut stack drops or slides into a large hungry character/prop at the bottom of the table (e.g. a friendly monster, cookie jar creature, or donut-loving mascot), with a quick chomp/swallow. On win, any leftover empty sugar-cane poles also slide into the monster.
 - **Why it fits:** gives satisfying progress, visually declutters the board, and creates a distinct identity.
-- **Important rule impact:** cleared slots become empty parking space while the board layout stays fixed. This means:
-  - Late-game planning still matters, but cleared poles remain usable empty slots (no shrinking board / reflow).
-  - Level generation/solver must model clears turning a full uniform stack into an empty stack.
+- **Important rule impact:** cleared poles leave only hidden spacing (never reusable parking space) while the board layout stays fixed. This means:
+  - Late-game planning still matters, because clearing a pole removes a parking slot rather than creating an empty one (no shrinking board / reflow).
+  - Level generation/solver must model clears permanently retiring a full uniform stack.
   - No undo means a bad move can still be costly; levels must be fair and dead-end states must be handled clearly.
   - Difficulty should ramp carefully; early levels should not punish players with dead ends.
 
@@ -238,7 +238,7 @@ To avoid unsolvable or frustrating boards (especially with no undo):
 - **Platform direction:** web/HTML5 for mobile + desktop.
 - **Core mechanic:** solid pieces with contiguous same-color run moves (**pour what fits**), Hanoi-like top-of-stack constraint.
 - **Theme:** mini donuts threaded on sugar-cane poles; cute/cartoonish style.
-- **Signature mechanic:** completed full same-type pole auto-clears immediately; the slot stays as hidden spacing only (not reusable).
+- **Signature mechanic:** completed full same-type pole auto-clears immediately; the slot stays as hidden spacing only (not reusable). On win, remaining empty poles are also eaten by the monster.
 - **Clear animation direction:** completed pole goes into a large hungry friendly blob monster at the bottom of the table (cute/comedic). Concept art added (`friendly-donut-eating-monster-from-nanobanana.jpg`); prototype can use a simple SVG/CSS blob placeholder for easier animation.
 - **Controls (MVP):** tap-to-select source pole, then tap destination. Selected top run lifts slightly along cane as visual cue. No drag in MVP.
 - **Failure rule (MVP):** fail only when no legal moves remain. Show stuck state with fast Retry / Back to Levels.
