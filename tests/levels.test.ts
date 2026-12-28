@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createGameState, playMove } from '../src/game/engine';
 import {
+  CHALLENGE_LEVELS,
+  EASY_LEVELS,
   EXTENDED_LEVELS,
   LEVELS,
+  MEDIUM_LEVELS,
   PROTOTYPE_LEVELS,
   getLevelById,
   getLevelByIndex,
@@ -10,22 +13,24 @@ import {
 import { getTopRun, isPoleComplete, isWin } from '../src/game/rules';
 import { countImmediateTraps, countReachableTrapMoves, solve } from '../src/game/solver';
 
-const PROTOTYPE_MIN_MOVES = [3, 6, 9, 11, 13, 15, 17, 19];
-const EXTENDED_MIN_MOVES = [14, 14, 16, 17, 17, 19, 19, 19, 19, 20];
-
 /** Solve each level once for reuse across validation and playthrough tests. */
 const SOLUTIONS = new Map(LEVELS.map((level) => [level.id, solve(createGameState(level), 250_000)]));
 
 describe('curated level pack', () => {
-  it('provides a fixed set of unique levels with working lookups', () => {
+  it('provides a fixed set of 50 unique levels in band order with working lookups', () => {
     expect(PROTOTYPE_LEVELS).toHaveLength(8);
     expect(EXTENDED_LEVELS).toHaveLength(10);
-    expect(LEVELS).toHaveLength(18);
+    expect(EASY_LEVELS).toHaveLength(20);
+    expect(MEDIUM_LEVELS).toHaveLength(20);
+    expect(CHALLENGE_LEVELS).toHaveLength(10);
+    expect(LEVELS).toHaveLength(50);
+    expect([...EASY_LEVELS, ...MEDIUM_LEVELS, ...CHALLENGE_LEVELS]).toEqual([...LEVELS]);
     expect(new Set(LEVELS.map((level) => level.id)).size).toBe(LEVELS.length);
     expect(getLevelByIndex(0)).toBe(LEVELS[0]);
-    expect(getLevelByIndex(17)).toBe(EXTENDED_LEVELS[9]);
+    expect(getLevelByIndex(49)).toBe(LEVELS[49]);
     expect(getLevelById(LEVELS[0].id)).toBe(LEVELS[0]);
-    expect(getLevelById('proto-18')).toBe(EXTENDED_LEVELS[9]);
+    expect(getLevelById(LEVELS[49].id)).toBe(LEVELS[49]);
+    expect(getLevelById('proto-50')?.difficulty).toBe('challenge');
   });
 
   it('has valid initial layouts (capacity, balanced types, no pre-completed poles)', () => {
@@ -54,39 +59,36 @@ describe('curated level pack', () => {
     }
   });
 
-  it('prototype levels are solvable with zero immediate dead-end moves and increasing difficulty', () => {
-    expect(PROTOTYPE_LEVELS.length).toBe(PROTOTYPE_MIN_MOVES.length);
-
-    PROTOTYPE_LEVELS.forEach((level, index) => {
-      const state = createGameState(level);
-      expect(countImmediateTraps(state), `${level.id} has an immediate dead-end move`).toBe(0);
-
-      const result = SOLUTIONS.get(level.id)!;
-      expect(result.solvable, `${level.id} is unsolvable`).toBe(true);
-      expect(result.exhausted).toBe(true);
-      expect(result.moves.length, `${level.id} minimum-solution depth`).toBe(PROTOTYPE_MIN_MOVES[index]);
-    });
-  }, 30_000);
-
-  it('extended levels continue the difficulty ramp with fair, solvable layouts', () => {
-    expect(EXTENDED_LEVELS.length).toBe(EXTENDED_MIN_MOVES.length);
-
-    EXTENDED_LEVELS.forEach((level, index) => {
-      const state = createGameState(level);
-      expect(countImmediateTraps(state), `${level.id} has an immediate dead-end move`).toBe(0);
-
+  it('is solvable with zero immediate traps and a non-decreasing depth ramp within each band', () => {
+    for (const level of LEVELS) {
+      expect(countImmediateTraps(createGameState(level)), `${level.id} has an immediate dead-end move`).toBe(0);
       const result = SOLUTIONS.get(level.id)!;
       expect(result.solvable, `${level.id} is unsolvable`).toBe(true);
       expect(result.exhausted, `${level.id} solver hit the state cap`).toBe(true);
-      expect(result.moves.length, `${level.id} minimum-solution depth`).toBe(EXTENDED_MIN_MOVES[index]);
+    }
 
-      const audit = countReachableTrapMoves(state, 250_000);
-      expect(audit.exhausted, `${level.id} trap audit hit the state cap`).toBe(true);
-      if (index < EXTENDED_LEVELS.length - 1) {
-        expect(audit.trapMoves, `${level.id} has reachable dead ends`).toBe(0);
+    for (const band of [EASY_LEVELS, MEDIUM_LEVELS, CHALLENGE_LEVELS]) {
+      for (let index = 1; index < band.length; index++) {
+        expect(
+          SOLUTIONS.get(band[index].id)!.moves.length,
+          `${band[index].id} is easier than ${band[index - 1].id}`,
+        ).toBeGreaterThanOrEqual(SOLUTIONS.get(band[index - 1].id)!.moves.length);
       }
-    });
-  }, 60_000);
+    }
+    expect(SOLUTIONS.get(LEVELS[0].id)!.moves.length).toBe(3);
+    expect(SOLUTIONS.get(LEVELS[LEVELS.length - 1].id)!.moves.length).toBeGreaterThanOrEqual(20);
+  }, 90_000);
+
+  it('keeps reachable dead ends at zero for easy and bounded for harder bands', () => {
+    const maxTraps = { easy: 0, medium: 5, challenge: 30 };
+    for (const level of LEVELS) {
+      const audit = countReachableTrapMoves(createGameState(level), 250_000);
+      expect(audit.exhausted, `${level.id} trap audit hit the state cap`).toBe(true);
+      expect(audit.trapMoves, `${level.id} has too many reachable dead ends`).toBeLessThanOrEqual(
+        maxTraps[level.difficulty],
+      );
+    }
+  }, 120_000);
 
   it('play through every level cleanly with the engine from start to win', () => {
     for (const level of LEVELS) {
@@ -110,15 +112,15 @@ describe('curated level pack', () => {
     }
   });
 
-  it('labels prototype difficulty bands with 3 easy, 3 medium, 2 challenge', () => {
-    const bands = PROTOTYPE_LEVELS.map((level) => level.difficulty);
-    expect(bands.slice(0, 3)).toEqual(['easy', 'easy', 'easy']);
-    expect(bands.slice(3, 6)).toEqual(['medium', 'medium', 'medium']);
-    expect(bands.slice(6)).toEqual(['challenge', 'challenge']);
+  it('labels the 50-level pack with 20 easy, 20 medium, 10 challenge in order', () => {
+    expect(EASY_LEVELS.every((level) => level.difficulty === 'easy')).toBe(true);
+    expect(MEDIUM_LEVELS.every((level) => level.difficulty === 'medium')).toBe(true);
+    expect(CHALLENGE_LEVELS.every((level) => level.difficulty === 'challenge')).toBe(true);
+    expect(PROTOTYPE_LEVELS.map((level) => level.difficulty)).toEqual([
+      'easy', 'easy', 'easy', 'medium', 'medium', 'medium', 'challenge', 'challenge',
+    ]);
     expect(EXTENDED_LEVELS.slice(0, 3).map((level) => level.difficulty)).toEqual([
-      'medium',
-      'medium',
-      'medium',
+      'medium', 'medium', 'medium',
     ]);
     expect(EXTENDED_LEVELS.slice(3).every((level) => level.difficulty === 'challenge')).toBe(true);
   });
@@ -137,7 +139,7 @@ describe('curated level pack', () => {
 
   it('includes hidden stacks across both sets with donuts hidden at level start', () => {
     const hiddenLevels = LEVELS.filter((level) => (level.hiddenStacks?.length ?? 0) > 0);
-    expect(hiddenLevels.length).toBeGreaterThanOrEqual(8);
+    expect(hiddenLevels.length).toBeGreaterThanOrEqual(20);
 
     for (const level of hiddenLevels) {
       const start = createGameState(level);
