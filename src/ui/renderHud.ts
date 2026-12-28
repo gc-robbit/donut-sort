@@ -25,10 +25,38 @@ export function renderMonster(chomping = false): string {
   return `
     <div class="table" aria-label="Table">
       <div class="monster ${chomping ? 'is-chomping' : ''}" role="img" aria-label="Friendly blob monster">
-        <div class="monster-eye left"></div>
-        <div class="monster-eye right"></div>
-        <div class="monster-mouth"></div>
-        <div class="monster-body"></div>
+        <svg class="monster-art" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="blob-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a6e9d8" />
+              <stop offset="100%" stop-color="#6ec9b2" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="90" cy="110" rx="62" ry="8" fill="rgba(90,55,30,0.14)" />
+          <path d="M30 92 C18 84 12 72 16 64 C20 57 30 58 36 66" fill="#84d8c2" stroke="#3f8f7b" stroke-width="3" stroke-linecap="round" />
+          <path d="M150 92 C162 84 168 72 164 64 C160 57 150 58 144 66" fill="#84d8c2" stroke="#3f8f7b" stroke-width="3" stroke-linecap="round" />
+          <path d="M26 98 C18 76 26 40 50 24 C72 10 108 10 130 24 C154 40 162 76 154 98 C148 110 32 110 26 98 Z" fill="url(#blob-body)" stroke="#3f8f7b" stroke-width="3.5" />
+          <path d="M46 36 C54 26 68 20 82 20" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="5" stroke-linecap="round" />
+          <ellipse cx="54" cy="76" rx="11" ry="6" fill="#ff9cb8" opacity="0.55" />
+          <ellipse cx="126" cy="76" rx="11" ry="6" fill="#ff9cb8" opacity="0.55" />
+          <g class="monster-eye">
+            <ellipse cx="68" cy="60" rx="10" ry="12" fill="#fffdf9" stroke="#3f8f7b" stroke-width="2" />
+            <circle cx="70" cy="62" r="5" fill="#2f2a28" />
+            <circle cx="72" cy="59" r="1.8" fill="#ffffff" />
+          </g>
+          <g class="monster-eye">
+            <ellipse cx="112" cy="60" rx="10" ry="12" fill="#fffdf9" stroke="#3f8f7b" stroke-width="2" />
+            <circle cx="110" cy="62" r="5" fill="#2f2a28" />
+            <circle cx="112" cy="59" r="1.8" fill="#ffffff" />
+          </g>
+          <g class="monster-mouth">
+            <path class="mouth-closed" d="M76 80 Q90 93 104 80" fill="none" stroke="#4a2f3a" stroke-width="3.5" stroke-linecap="round" />
+            <g class="mouth-open">
+              <path d="M72 76 Q90 72 108 76 C108 98 98 104 90 104 C82 104 72 98 72 76 Z" fill="#4a2f3a" stroke="#3f8f7b" stroke-width="2" />
+              <path d="M80 96 Q90 88 100 96 Q90 104 80 96 Z" fill="#ff8fb1" />
+            </g>
+          </g>
+        </svg>
       </div>
       <div class="table-label">The blob monster is ready for donuts.</div>
     </div>
