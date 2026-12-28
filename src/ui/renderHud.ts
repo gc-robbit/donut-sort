@@ -58,6 +58,22 @@ export function renderMonster(chomping = false): string {
           </g>
         </svg>
       </div>
+      <div class="monster-thought" aria-hidden="true">
+        <svg viewBox="0 0 80 76" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="67" r="3" fill="#fffdf9" stroke="#ead7c7" stroke-width="1.5" />
+          <circle cx="26" cy="56" r="5" fill="#fffdf9" stroke="#ead7c7" stroke-width="1.5" />
+          <circle cx="50" cy="30" r="25" fill="#fffdf9" stroke="#ead7c7" stroke-width="2.5" />
+          <circle cx="50" cy="30" r="16" fill="#e3ab6d" stroke="#a66b3a" stroke-width="2" />
+          <path d="M35 30a15 15 0 0 1 30 0c0 5-7 7-15 7s-15-2-15-7Z" fill="#ff8fb1" />
+          <g stroke="#fffdf9" stroke-width="2" stroke-linecap="round">
+            <path d="m41 23 3 2" />
+            <path d="m51 20 2 3" />
+            <path d="m59 25-2 3" />
+            <path d="m44 32 3 1" />
+          </g>
+          <circle cx="50" cy="31" r="5" fill="#fff8ef" stroke="#a66b3a" stroke-width="1.5" />
+        </svg>
+      </div>
     </div>
   `;
 }
