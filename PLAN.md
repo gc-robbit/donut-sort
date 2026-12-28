@@ -77,10 +77,11 @@ Pick 1–2 for identity; keep MVP simple.
 ## Game modes & progression
 
 ### MVP
-- **Level pack:** 50 fixed levels total (currently 18 curated: 3 easy, 6 medium, 9 challenge)
-  - **Levels 1–10 (Easy):** fewer donut types/variations and more spare poles; quick, confidence-building
-  - **Levels 11–50 (Challenging):** more donut types/variations, fewer spare poles, tighter clears
-  - **Bucket decision (made):** “challenging” includes both the internal `medium` and `challenge` curation bands; internal bands are tuning metadata, not shown in the UI.
+- **Level pack:** 50 fixed levels total (complete: 20 easy, 20 medium, 10 challenge)
+  - **Levels 1–20 (Easy):** fewer donut types/variations and more spare poles; quick, confidence-building
+  - **Levels 21–40 (Medium):** more donut types, fewer spare poles, more planning
+  - **Levels 41–50 (Challenging):** most types, fewest spare poles, tighter clears
+  - **Bucket decision (made):** 20 easy + 20 medium + 10 challenging; bands are internal tuning metadata, not shown in the UI.
 - Linear unlock (complete level N to unlock N+1)
 - Per-level status: **completed / not completed** (local). No move tracking/scoring in MVP.
 - **Level outcome:** success (all donuts cleared) or failure/stuck (no legal moves) or manual retry
@@ -92,9 +93,9 @@ Pick 1–2 for identity; keep MVP simple.
 - Challenges: “solve under X moves”, limited retries, etc.
 
 ### Level progression (planned MVP curve)
-- **Easy (1–10):** 4–5 poles, 2–3 donut types, 2 empty poles, obvious solutions
-- **Challenging (11–30):** 5–7 poles, 4–5 donut types, 1–2 empty poles, more planning
-- **Challenging+ (31–50):** 7–8 poles, 5–6 donut types, 1 empty pole, parking/clear timing matters more
+- **Easy (1–20):** 3–5 poles, 2–3 donut types, 1–2 empty poles, obvious solutions
+- **Medium (21–40):** 5–7 poles, 4–5 donut types, 1–2 empty poles, more planning
+- **Challenging (41–50):** 7–8 poles, 5–6 donut types, 1 empty pole, parking/clear timing matters more
 
 ---
 
@@ -200,8 +201,8 @@ To avoid unsolvable or frustrating boards (especially with no undo):
 - Responsive mobile/desktop layout + GitHub Pages deploy
 
 **Full MVP — remaining work, in decided order**
-1. **Real graphics:** SVG/CSS donut, sugar-cane pole, and blob monster art (see Visual & audio direction)
-2. **50 levels:** grow the fixed/curated offline pack from 18 to 50 in batches (10 easy + 40 challenging, where challenging includes medium + challenge bands), verified solvable and fair
+1. **Real graphics (done):** SVG/CSS donut, sugar-cane pole, and blob monster art (see Visual & audio direction)
+2. **50 levels (done):** curated offline pack grown from 18 to 50 (20 easy + 20 medium + 10 challenging), verified solvable and fair
 3. **Audio:** music + SFX together under one on/off toggle
 
 Already done: level progression + completion-only local save (`localStorage`), win/stuck overlays, completion celebration.
@@ -230,9 +231,9 @@ Already done: level progression + completion-only local save (`localStorage`), w
 
 ## Remaining work (decided order)
 
-1. **Real graphics:** layered SVG/CSS donut art (distinct icing + toppings/patterns per type), textured sugar-cane poles, SVG blob monster with chomp states; keep existing DOM/animation hooks, verify mobile + desktop.
-2. **More levels (18 → 50, in batches):** 10 easy + 40 challenging (challenging includes the internal medium + challenge bands). Use a seeded offline candidate generator, then curate with `npm run validate:levels` (solvability, optimal depth, zero immediate traps, zero reachable dead ends on easy levels, hidden-stack timing). Update hardcoded pack-size/band assertions in tests and solver caps as the pack grows.
-3. **Music + SFX:** one audio module, one persisted on/off toggle, Web Audio synthesis, first-tap activation, tab-hidden pause.
+1. **Real graphics (done):** layered SVG/CSS donut art (distinct icing + toppings/patterns per type), textured sugar-cane poles, SVG blob monster with chomp states and donut thought bubble; kept existing DOM/animation hooks, verified mobile + desktop.
+2. **More levels (18 → 50, done):** 20 easy + 20 medium + 10 challenging, curated with `scripts/generate-levels.ts` and `npm run validate:levels` (solvability, optimal depth, zero immediate traps, zero reachable dead ends on easy levels, hidden-stack timing); tests generalized for the 50-level band structure.
+3. **Music + SFX (next):** one audio module, one persisted on/off toggle, Web Audio synthesis, first-tap activation, tab-hidden pause.
 
 **Post-MVP horizon (not built now):** scale the offline curated pack toward thousands of levels; optional solver-based hint button; no undo/history.
 
@@ -252,7 +253,7 @@ Already done: level progression + completion-only local save (`localStorage`), w
 - **No undo/history:** each level is a committed attempt.
 - **Progress (MVP):** completion only; no move counter/scoring.
 - **Session target/timer:** none for MVP (no player-facing time pressure); pacing comes from level difficulty.
-- **Levels (MVP):** 50 fixed/curated levels generated offline (10 easy, 40 challenging — “challenging” includes medium + challenge bands), verified solvable/fair; shipped as static data. Currently 18 of 50.
+- **Levels (MVP):** 50 fixed/curated levels generated offline (20 easy, 20 medium, 10 challenging), verified solvable/fair; shipped as static data. Complete (50 of 50).
 - **Levels (post-MVP vision):** thousands of levels eventually; not built now.
 - **Prototype milestone (done):** built a playable prototype with 18 levels first, then expand to the full 50-level set.
 - **Remaining work order (decided):** real graphics → expand to 50 levels in batches → audio (music + SFX together).

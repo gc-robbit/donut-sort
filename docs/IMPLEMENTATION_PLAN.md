@@ -399,25 +399,25 @@ A playable web game (mobile + desktop) with:
 **Goal:** replace placeholder CSS art with readable cartoon graphics, then grow the curated pack to 50.
 
 **Decided order:** graphics first, then levels in batches, then audio (Milestone 14).
-**Bucket decision:** 50 levels = 10 easy + 40 challenging, where “challenging” includes the internal `medium` and `challenge` bands. Thousands of levels is a post-MVP vision, not built now.
+**Bucket decision:** 50 levels = 20 easy + 20 medium + 10 challenging (revised from the earlier 10 easy + 40 challenging split). Thousands of levels is a post-MVP vision, not built now.
 
 ### Tasks
 - [x] Build/finish a level solver/validator CLI script (`npm run validate:levels`) for offline curation.
-- [ ] **Graphics pass (layered SVG/CSS, no new deps):**
+- [x] **Graphics pass (layered SVG/CSS, no new deps):**
   - distinct icing + toppings/patterns per donut type (readability beyond color)
   - textured sugar-cane poles and refined table/background
-  - SVG blob monster with idle + chomp states, driven by the existing `.is-chomping` hook
+  - SVG blob monster with idle + chomp states, driven by the existing `.is-chomping` hook, centered with a donut thought bubble
   - keep `.pole`, `.pole-stack`, `.donut`, `.pole.is-cleared` DOM hooks so `animatePour`/`animateClear` keep working
   - verify phone (up to 8 poles in two rows) and desktop layouts, plus reduced motion
-- [ ] **Level curation (18 → 50, in batches):** seeded offline candidate generator + solver/trap audits
+- [x] **Level curation (18 → 50, done):** `scripts/generate-levels.ts` seeded offline candidate generator + solver/trap audits
   - solvable with zero immediate traps; zero reachable dead ends on easy levels
   - intended difficulty band and hidden-stack reveal timing
-  - update `docs/LEVEL_TUNING.md` with new patterns learned
-- [ ] Generalize tests/validation for 50 levels (remove hardcoded 18-level band counts in `tests/levels.test.ts`, raise solver caps where needed).
+  - updated `docs/LEVEL_TUNING.md` with new patterns learned
+- [x] Generalized tests/validation for 50 levels (band counts 20/20/10, depth ramp, bounded reachable traps in `tests/levels.test.ts`).
 
 ### Acceptance
 - Donut types readable by topping/pattern as well as color; animations intact on mobile + desktop.
-- 50-level fixed pack passes solver validation with 10 easy + 40 challenging (incl. medium) and matches the difficulty ramp.
+- 50-level fixed pack passes solver validation with 20 easy + 20 medium + 10 challenging and matches the difficulty ramp.
 
 ---
 
