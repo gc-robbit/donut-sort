@@ -14,7 +14,7 @@ A playable web game (mobile + desktop) with:
 - Fail state when no legal moves remain
 - Retry / next level / basic level select
 - Local progress (completed levels)
-- No undo, no timer, no move counter, no audio
+- No undo, no timer, no move counter (audio comes in the final MVP phase)
 
 ---
 
@@ -394,24 +394,58 @@ A playable web game (mobile + desktop) with:
 
 ---
 
-## Milestone 13 — Path from prototype to full MVP (50 levels)
+## Milestone 13 — Real graphics, then scale to the 50-level MVP
 
-**Goal:** scale safely after prototype validates the feel.
+**Goal:** replace placeholder CSS art with readable cartoon graphics, then grow the curated pack to 50.
+
+**Decided order:** graphics first, then levels in batches, then audio (Milestone 14).
+**Bucket decision:** 50 levels = 10 easy + 40 challenging, where “challenging” includes the internal `medium` and `challenge` bands. Thousands of levels is a post-MVP vision, not built now.
 
 ### Tasks
 - [x] Build/finish a level solver/validator CLI script (`npm run validate:levels`) for offline curation.
-- [ ] Encode level format (JSON/TS) and validation checks:
-  - solvable
-  - no illegal initial state
-  - intended difficulty band
-  - hidden-stack reveal timing
-- [ ] Generate/curate remaining levels to reach 50 (10 easy, 40 challenging).
-- [ ] Add lightweight internal tuning notes (dead-end-prone patterns to avoid).
-- [ ] Polish UI visuals (better donut art, blob monster refinement, background).
+- [ ] **Graphics pass (layered SVG/CSS, no new deps):**
+  - distinct icing + toppings/patterns per donut type (readability beyond color)
+  - textured sugar-cane poles and refined table/background
+  - SVG blob monster with idle + chomp states, driven by the existing `.is-chomping` hook
+  - keep `.pole`, `.pole-stack`, `.donut`, `.pole.is-cleared` DOM hooks so `animatePour`/`animateClear` keep working
+  - verify phone (up to 8 poles in two rows) and desktop layouts, plus reduced motion
+- [ ] **Level curation (18 → 50, in batches):** seeded offline candidate generator + solver/trap audits
+  - solvable with zero immediate traps; zero reachable dead ends on easy levels
+  - intended difficulty band and hidden-stack reveal timing
+  - update `docs/LEVEL_TUNING.md` with new patterns learned
+- [ ] Generalize tests/validation for 50 levels (remove hardcoded 18-level band counts in `tests/levels.test.ts`, raise solver caps where needed).
 
 ### Acceptance
-- 50-level fixed pack passes solver validation.
-- Difficulty ramp matches plan.
+- Donut types readable by topping/pattern as well as color; animations intact on mobile + desktop.
+- 50-level fixed pack passes solver validation with 10 easy + 40 challenging (incl. medium) and matches the difficulty ramp.
+
+---
+
+## Milestone 14 — Music + sound effects (final MVP work item)
+
+**Goal:** satisfying audio feedback without an asset pipeline or multiple settings screens.
+
+### Decisions
+- Music and SFX ship together behind **one persisted on/off toggle** in the HUD (`localStorage`).
+- Web Audio synthesis (no audio files): pour/plop, invalid bump, chomp, win jingle, plus a short mellow looping music bed.
+- No `AudioContext` until the first user tap (mobile autoplay policy); master gain for instant mute; pause loop on `visibilitychange`.
+
+### Tasks
+- [ ] Add `src/ui/audio.ts` with lazy context creation, master gain, toggle, and visibility pause.
+- [ ] Wire one speaker toggle button into `renderHud`/`app.ts` and persist preference in `storage.ts`.
+- [ ] Trigger SFX from the existing input/animation/win/stuck events.
+- [ ] Verify toggle persistence across reloads, muting mid-sound, and no autoplay errors on mobile.
+
+### Acceptance
+- One toggle cleanly controls both music and SFX; audio never plays before a user gesture; mute works immediately.
+
+---
+
+## Milestone 15 — Post-MVP horizon (not built now)
+
+- Scale the offline curated pack toward thousands of levels (batch generation + curation pipeline).
+- Optional solver-based hint (highlight one legal move) — no history, no hidden-state conflict.
+- **No undo/history:** hidden-stack reveals are permanent, so undo would re-hide seen donuts or leak information; fast Retry is the intended escape hatch.
 
 ---
 
@@ -426,6 +460,9 @@ A playable web game (mobile + desktop) with:
 7. **Milestone 8–9** QA + tune prototype levels
 8. **Milestone 10** deploy prototype to GitHub Pages
 9. **Milestone 11** hidden-stack donuts
+10. **Milestone 12** retired poles + 18 curated levels
+11. **Milestone 13** real graphics, then 50 levels in batches
+12. **Milestone 14** music + SFX under one toggle
 
 This gets a playable prototype early, before investing in polish.
 
@@ -452,4 +489,4 @@ This gets a playable prototype early, before investing in polish.
 - [ ] Progress persists locally
 - [ ] Works on mobile + desktop layouts
 - [ ] Deployed to GitHub Pages and reachable on mobile + desktop
-- [ ] No undo/timer/move counter/audio (by design)
+- [ ] No undo/timer/move counter (by design; audio comes in the final MVP phase)

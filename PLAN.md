@@ -44,7 +44,7 @@ This keeps the Hanoi-like “top of stack only” constraint while making moves 
 - Number of empty stacks (biggest lever)
 - Initial shuffle complexity / minimum-solution depth
 - Capacity (`C=3/4/5`)
-- Optional constraints (later): move limit, locked stack, “mystery” hidden colors
+- Optional constraints (later): move limit, locked stack, new donut varieties
 
 ---
 
@@ -77,14 +77,16 @@ Pick 1–2 for identity; keep MVP simple.
 ## Game modes & progression
 
 ### MVP
-- **Level pack:** 50 fixed levels total
+- **Level pack:** 50 fixed levels total (currently 18 curated: 3 easy, 6 medium, 9 challenge)
   - **Levels 1–10 (Easy):** fewer donut types/variations and more spare poles; quick, confidence-building
   - **Levels 11–50 (Challenging):** more donut types/variations, fewer spare poles, tighter clears
+  - **Bucket decision (made):** “challenging” includes both the internal `medium` and `challenge` curation bands; internal bands are tuning metadata, not shown in the UI.
 - Linear unlock (complete level N to unlock N+1)
 - Per-level status: **completed / not completed** (local). No move tracking/scoring in MVP.
 - **Level outcome:** success (all donuts cleared) or failure/stuck (no legal moves) or manual retry
 
-### Later
+### Later (post-MVP)
+- Scale the offline curated level pack toward **thousands of levels** (vision only — not built now)
 - Daily puzzle (seeded)
 - Endless/random mode with difficulty selector
 - Challenges: “solve under X moves”, limited retries, etc.
@@ -105,13 +107,14 @@ Pick 1–2 for identity; keep MVP simple.
 - Drag-and-drop may be added later as polish (not MVP).
 
 ### Must-have UX
-- **No undo/redo/history** (intentional): a level is played as a committed attempt.
+- **No undo/redo/history (decided):** a level is played as a committed attempt. Hidden-stack reveals are permanent, so undo would either re-hide donuts the player already saw or leak information; levels are tuned for no-undo fairness. Fast **Retry** is the escape hatch.
 - **Reset / Retry level** (quick restart from initial state)
 - **No move counter/scoring in MVP** (progress is completion only)
 - Clear **stuck/failure state** when no legal moves remain (offer “Retry” / “Back to levels”)
 - Level complete celebration (small, quick)
 - **Auto-clear animation:** completed pole is immediately “served” to a hungry character at the bottom of the table (clear visual/sound payoff)
-- Optional hint (later): only if it fits the no-undo philosophy (probably avoid in MVP)
+- **Sound on/off toggle** (one persisted toggle for music + SFX; see Audio below)
+- Optional hint (post-MVP possibility): highlighting one solver-verified legal move, with no history and no hidden-state conflict
 
 ### Mobile/desktop considerations
 - Portrait-first layout; responsive to landscape/desktop
@@ -121,23 +124,20 @@ Pick 1–2 for identity; keep MVP simple.
 - Keyboard support optional later (not MVP)
 
 ### Accessibility & clarity
-- **MVP:** use a small set of clearly differentiated donut colors (easy to tell apart)
-- **Later:** improve for color blindness/contrast (patterns/symbols on donuts, high-contrast theme, alternate palette)
+- **Real graphics pass:** give each donut type distinct icing/toppings/patterns so types are readable beyond color (also improves color-blindness/contrast readability)
+- **Later:** high-contrast theme / alternate palette if needed
 - Reduced motion option
 - Clear distinction between “selected” and “placeable” states
 
 ---
 
-## Visual & audio direction (lightweight)
+## Visual & audio direction
 
-- Cute/cartoonish board with clear background
-- Theme direction: mini donuts (distinct icing colors) on sugar-cane poles; table/surface setting
-- **MVP visuals:** easy-to-differentiate colors first; no colorblind patterns/extra contrast mode in MVP
-- Pieces: simple 2D cartoon donuts (flat/glossy), friendly blob monster at bottom of table
-- **Prototype art:** use a simple built-in SVG/CSS blob monster (circle/blob body, eyes, mouth) so the chomp animation is easy; replace/polish later using the JPG concept art
+- Cute/cartoonish board with clear background; mini donuts on sugar-cane poles, table/surface setting
+- **Real graphics (next work item):** layered SVG/CSS art — per-type donut icing + distinct toppings/patterns, textured sugar-cane poles, and an expressive SVG blob monster (idle + chomp states) informed by the JPG concept art. No new dependencies or asset pipeline; keep the existing `.pole-stack`/`.donut`/`.is-chomping` DOM hooks so pour/clear animations keep working. Verify at phone widths (up to 8 poles in two rows) and desktop.
 - Animation: 120–180ms ease-out move; small lift on select
-- **Completion animation:** completed pole briefly highlights, then drops/slides into the blob monster; monster does a quick “chomp” and settles (kept short)
-- **Sound:** deferred for MVP/prototype; add later (muteable SFX like click/pour, chomp, complete).
+- **Completion animation:** completed pole drops/slides into the blob monster with a quick chomp; on win, leftover empty cane poles are also eaten
+- **Audio (final MVP work item):** music + SFX shipped together behind **one persisted on/off toggle** (speaker button in HUD). Lightweight Web Audio synthesis — no audio asset pipeline: pour/plop, invalid bump, chomp, win jingle, plus a short mellow looping music bed. `AudioContext` created/resumed only on the first user tap (mobile autoplay policy), master gain for instant mute, and loop paused when the tab is hidden.
 
 ---
 
@@ -191,22 +191,26 @@ To avoid unsolvable or frustrating boards (especially with no undo):
 
 ## MVP scope (first shippable)
 
-**Prototype milestone (first)**
-- Playable core loop with 5–10 fixed levels
+**Prototype milestone (done)**
+- Playable core loop with 18 fixed levels (started with 5–10)
 - Tap-to-select/tap-to-place controls
-- Pour-what-fits moves, auto-clear completed poles, basic blob-monster chomp animation
-- Win/fail detection (all cleared / no legal moves) + retry
-- Responsive mobile/desktop layout
+- Pour-what-fits moves, auto-clear completed poles (hidden unusable spacers), blob-monster chomp animation
+- Hidden stacks ('?') with permanent top-run reveal
+- Win/fail detection (all cleared / no legal moves; monster eats remaining empty poles on win) + retry
+- Responsive mobile/desktop layout + GitHub Pages deploy
 
-**Full MVP**
-- 50 verified levels (fixed/curated set, generated offline; 10 easy + 40 challenging)
-- Level progression + local save of completed levels (localStorage)
-- Polished visuals/audio and completion celebration
+**Full MVP — remaining work, in decided order**
+1. **Real graphics:** SVG/CSS donut, sugar-cane pole, and blob monster art (see Visual & audio direction)
+2. **50 levels:** grow the fixed/curated offline pack from 18 to 50 in batches (10 easy + 40 challenging, where challenging includes medium + challenge bands), verified solvable and fair
+3. **Audio:** music + SFX together under one on/off toggle
+
+Already done: level progression + completion-only local save (`localStorage`), win/stuck overlays, completion celebration.
 
 **Out of scope (for now)**
-- Undo/redo/history
+- Undo/redo/history (decided against; permanent hidden reveals conflict)
+- Thousands of levels / on-the-fly generation (post-MVP vision, not built now)
 - Accounts/backend/leaderboards
-- Complex mechanics (locks, bombs, hidden pieces)
+- Complex mechanics (locks, bombs, move limits)
 - Level editor
 - Ads/monetization
 
@@ -220,14 +224,17 @@ To avoid unsolvable or frustrating boards (especially with no undo):
 - **Input model (decided MVP):** tap-to-select then tap-destination; no drag in MVP.
 - **Difficulty honesty (critical without undo):** levels should be solvable and avoid cheap dead ends; generator/solver should prefer puzzles with clear forward paths.
 - **Failure UX (decided MVP):** fail only when there are **no legal moves** left; show a clear stuck state with fast Retry / Back to Levels (no unwinnable-state detection in MVP).
-- **Visual readability (MVP):** use easy-to-differentiate donut colors for now; defer colorblind patterns/contrast modes to later.
+- **Visual readability:** per-type toppings/patterns in the graphics pass so colors aren't the only cue; alternate high-contrast palette remains optional later.
 
 ---
 
-## Suggested next iteration decisions (minor)
+## Remaining work (decided order)
 
-1. **Visual details:** pick the MVP donut color palette (easy-to-differentiate) and adapt the blob-monster art for in-game use (simple 2D cartoon, eyes/mouth animation on chomp).
-2. **Prototype level set:** define the exact 5–10 prototype level layouts once the core rules are implemented.
+1. **Real graphics:** layered SVG/CSS donut art (distinct icing + toppings/patterns per type), textured sugar-cane poles, SVG blob monster with chomp states; keep existing DOM/animation hooks, verify mobile + desktop.
+2. **More levels (18 → 50, in batches):** 10 easy + 40 challenging (challenging includes the internal medium + challenge bands). Use a seeded offline candidate generator, then curate with `npm run validate:levels` (solvability, optimal depth, zero immediate traps, zero reachable dead ends on easy levels, hidden-stack timing). Update hardcoded pack-size/band assertions in tests and solver caps as the pack grows.
+3. **Music + SFX:** one audio module, one persisted on/off toggle, Web Audio synthesis, first-tap activation, tab-hidden pause.
+
+**Post-MVP horizon (not built now):** scale the offline curated pack toward thousands of levels; optional solver-based hint button; no undo/history.
 
 ## Assets / references
 
@@ -245,10 +252,14 @@ To avoid unsolvable or frustrating boards (especially with no undo):
 - **No undo/history:** each level is a committed attempt.
 - **Progress (MVP):** completion only; no move counter/scoring.
 - **Session target/timer:** none for MVP (no player-facing time pressure); pacing comes from level difficulty.
-- **Levels (MVP):** 50 fixed/curated levels generated offline (10 easy, 40 challenging), verified solvable/fair; shipped as static data.
-- **Prototype milestone:** build a playable prototype first with 5–10 levels, then expand to the full 50-level set.
+- **Levels (MVP):** 50 fixed/curated levels generated offline (10 easy, 40 challenging — “challenging” includes medium + challenge bands), verified solvable/fair; shipped as static data. Currently 18 of 50.
+- **Levels (post-MVP vision):** thousands of levels eventually; not built now.
+- **Prototype milestone (done):** built a playable prototype with 18 levels first, then expand to the full 50-level set.
+- **Remaining work order (decided):** real graphics → expand to 50 levels in batches → audio (music + SFX together).
+- **Graphics direction (decided):** layered SVG/CSS art, distinct per-type donut icing/toppings/patterns (readability beyond color), SVG blob monster, no new dependencies/asset pipeline.
 - **Tech stack (decided):** Vanilla TypeScript + Vite, DOM/CSS/SVG rendering, pure game-logic module.
-- **Audio:** deferred (add later as muteable SFX).
+- **Audio (decided):** music + SFX shipped together under one persisted on/off toggle, synthesized via Web Audio (first-tap activation, pause on tab hidden).
+- **Undo (decided):** no undo/history for MVP; permanent hidden-stack reveals conflict with undo, and levels are tuned for fast Retry instead.
 - **MVP stance:** keep rules simple; avoid extra gimmicks beyond the core identity.
 
 ## Reference notes (Pigment Pour — feel cues, not to copy)
