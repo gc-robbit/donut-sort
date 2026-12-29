@@ -203,7 +203,7 @@ To avoid unsolvable or frustrating boards (especially with no undo):
 **Full MVP — remaining work, in decided order**
 1. **Real graphics (done):** SVG/CSS donut, sugar-cane pole, and blob monster art (see Visual & audio direction)
 2. **50 levels (done):** curated offline pack grown from 18 to 50 (20 easy + 20 medium + 10 challenging), verified solvable and fair
-3. **Audio:** music + SFX together under one on/off toggle
+3. **Audio (done):** music + SFX together under one persisted on/off toggle (`src/ui/audio.ts`, Web Audio synthesis)
 
 Already done: level progression + completion-only local save (`localStorage`), win/stuck overlays, completion celebration.
 

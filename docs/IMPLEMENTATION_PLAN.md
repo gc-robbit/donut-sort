@@ -431,10 +431,10 @@ A playable web game (mobile + desktop) with:
 - No `AudioContext` until the first user tap (mobile autoplay policy); master gain for instant mute; pause loop on `visibilitychange`.
 
 ### Tasks
-- [ ] Add `src/ui/audio.ts` with lazy context creation, master gain, toggle, and visibility pause.
-- [ ] Wire one speaker toggle button into `renderHud`/`app.ts` and persist preference in `storage.ts`.
-- [ ] Trigger SFX from the existing input/animation/win/stuck events.
-- [ ] Verify toggle persistence across reloads, muting mid-sound, and no autoplay errors on mobile.
+- [x] Add `src/ui/audio.ts` with lazy context creation, master gain, toggle, and visibility pause.
+- [x] Wire one speaker toggle button into `renderHud`/`app.ts` and persist preference in `storage.ts`.
+- [x] Trigger SFX from the existing input/animation/win/stuck events.
+- [x] Verify toggle persistence across reloads, muting mid-sound, and no autoplay errors on mobile.
 
 ### Acceptance
 - One toggle cleanly controls both music and SFX; audio never plays before a user gesture; mute works immediately.

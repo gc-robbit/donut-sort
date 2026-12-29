@@ -89,6 +89,12 @@ button:active {
   flex-wrap: wrap;
 }
 
+.audio-btn {
+  padding: 0.7rem 0.85rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
 .game-shell {
   position: relative;
   width: min(960px, 100%);

@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'donut-sort:progress:v1';
+const AUDIO_KEY = 'donut-sort:audio:v1';
 
 export interface Progress {
   readonly version: 1;
@@ -25,6 +26,24 @@ export function saveProgress(progress: Progress): void {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
     // Storage may be unavailable (private mode, quota); progress stays in memory.
+  }
+}
+
+/** One persisted toggle controls both music and SFX; defaults to on. */
+export function loadAudioEnabled(): boolean {
+  try {
+    const raw = window.localStorage.getItem(AUDIO_KEY);
+    return raw !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+export function saveAudioEnabled(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(AUDIO_KEY, enabled ? 'on' : 'off');
+  } catch {
+    // Storage may be unavailable; preference stays in memory for this session.
   }
 }
 

@@ -1,7 +1,8 @@
 import type { GameStatus } from '../game/types';
 
-export function renderHud(levelNumber: number, totalLevels: number, status: GameStatus): string {
+export function renderHud(levelNumber: number, totalLevels: number, status: GameStatus, audioEnabled = true): string {
   const heading = status === 'won' ? 'Level complete!' : status === 'stuck' ? 'No moves left' : `Level ${levelNumber} / ${totalLevels}`;
+  const audioLabel = audioEnabled ? 'Mute music and sounds' : 'Unmute music and sounds';
 
   return `
     <header class="hud">
@@ -10,6 +11,7 @@ export function renderHud(levelNumber: number, totalLevels: number, status: Game
         <p id="level-label">${heading}</p>
       </div>
       <div class="controls">
+        <button type="button" id="audio-btn" class="audio-btn" aria-pressed="${audioEnabled}" aria-label="${audioLabel}">${audioEnabled ? '🔊' : '🔇'}</button>
         <button type="button" id="retry-btn">Retry</button>
         <button type="button" id="levels-btn">Levels</button>
       </div>
