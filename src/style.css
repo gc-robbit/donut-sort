@@ -11,10 +11,10 @@
   --pole-edge: #9a6634;
   --donut-height: 38px;
   --donut-gap: 0.35rem;
+  --slot-height: calc(var(--donut-height) + var(--donut-gap));
+  --line-at: calc(var(--slot-height) - var(--donut-gap) * 0.5);
   --donut-max-width: 94px;
-  --stack-min-height: 232px;
-  --pole-min-height: 290px;
-  --board-min-height: 330px;
+  --pole-pad: 0.65rem;
 }
 
 * {
@@ -106,7 +106,11 @@ button:active {
   text-align: center;
 }
 
+/* Derived from --capacity (set by renderBoard) so slot lines track the rules. */
 .board {
+  --stack-min-height: calc(var(--capacity) * var(--slot-height) + var(--pole-pad) + 10px);
+  --pole-min-height: calc(var(--stack-min-height) + 0.75rem);
+  --board-min-height: calc(var(--pole-min-height) + 0.75rem);
   min-height: var(--board-min-height);
   display: grid;
   grid-template-columns: repeat(var(--cols-desktop, 4), minmax(0, 1fr));
@@ -117,6 +121,7 @@ button:active {
 
 .pole {
   min-height: var(--pole-min-height);
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -143,11 +148,11 @@ button:active {
   align-items: center;
   justify-content: flex-start;
   gap: var(--donut-gap);
-  padding-bottom: 0.65rem;
+  padding-bottom: var(--pole-pad);
   position: relative;
 }
 
-/* Segmented sugar-cane stick threaded through the donuts. */
+/* Sugar-cane stick threaded through the donuts; its tip meets the top capacity line. */
 .pole-stack::before {
   content: "";
   position: absolute;
@@ -155,15 +160,32 @@ button:active {
   top: 10px;
   width: 16px;
   border-radius: 999px;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 34px, rgba(122, 74, 34, 0.32) 34px 37px, transparent 37px 72px),
-    linear-gradient(90deg, var(--pole-dark) 0%, var(--pole-light) 38%, #fff2d2 56%, #d6a367 100%);
+  background: linear-gradient(90deg, var(--pole-dark) 0%, var(--pole-light) 38%, #fff2d2 56%, #d6a367 100%);
   border: 2px solid var(--pole-edge);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 4px rgba(90, 55, 30, 0.14);
 }
 
+/* Four evenly spaced horizontal lines mark the four donut slots on each pole. */
+.pole-stack::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--pole-pad);
+  height: calc(var(--capacity) * var(--slot-height));
+  border-radius: 6px;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 calc(var(--line-at) - 1px),
+    rgba(154, 102, 52, 0.26) calc(var(--line-at) - 1px) calc(var(--line-at) + 1px),
+    transparent calc(var(--line-at) + 1px) var(--slot-height)
+  );
+}
+
 /* Soft shadow under each planted cane (board only, not flying clones). */
-.board .pole-stack::after {
+.board .pole:not(.is-cleared)::after {
   content: "";
   position: absolute;
   bottom: -0.15rem;
@@ -173,6 +195,7 @@ button:active {
   transform: translateX(-50%);
   border-radius: 50%;
   background: rgba(90, 55, 30, 0.14);
+  pointer-events: none;
 }
 
 /* Side view: hole axis is vertical, so the face shows dough + icing, not a hole. */
@@ -439,9 +462,7 @@ button:active {
     --donut-height: 28px;
     --donut-gap: 0.25rem;
     --donut-max-width: 78px;
-    --stack-min-height: 142px;
-    --pole-min-height: 174px;
-    --board-min-height: 0;
+    --pole-pad: 0.35rem;
   }
 
   .app {
@@ -463,6 +484,8 @@ button:active {
   }
 
   .board {
+    --pole-min-height: calc(var(--stack-min-height) + 0.5rem);
+    --board-min-height: 0;
     grid-template-columns: repeat(var(--cols-mobile, 2), minmax(0, 1fr));
     gap: 0.4rem;
     padding: 0.25rem 0;
@@ -472,15 +495,11 @@ button:active {
     padding: 0.35rem 0.1rem 0;
   }
 
-  .pole-stack {
-    padding-bottom: 0.35rem;
-  }
-
   .pole-stack::before {
     width: 12px;
   }
 
-  .board .pole-stack::after {
+  .board .pole:not(.is-cleared)::after {
     width: 36px;
     height: 8px;
   }
@@ -515,8 +534,6 @@ button:active {
   :root {
     --donut-height: 25px;
     --donut-max-width: 66px;
-    --stack-min-height: 126px;
-    --pole-min-height: 156px;
   }
 
   .board {

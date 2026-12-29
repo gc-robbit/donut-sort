@@ -44,6 +44,8 @@ export function mountApp(root: HTMLDivElement): void {
   const shell = root.querySelector<HTMLElement>('.game-shell')!;
 
   function render(): void {
+    // Keep slot-line geometry in sync with the rules (also inherited by flying pole clones).
+    root.style.setProperty('--capacity', String(state.capacity));
     hudSlot.innerHTML = renderHud(levelIndex + 1, LEVELS.length, gameStatus);
     boardSlot.innerHTML = renderBoard(state, selectedPole, invalidPole);
     tableSlot.innerHTML = renderMonster();
