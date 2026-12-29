@@ -366,6 +366,11 @@ button:active {
 .monster-mouth .mouth-open { opacity: 0; }
 .monster-mouth .mouth-closed { opacity: 1; }
 
+/* Wide-open, excited mouth during the victory leap. */
+.monster.is-munching .mouth-open { opacity: 1; }
+.monster.is-munching .mouth-closed { opacity: 0; }
+.monster.is-munching .monster-eye { transform: scaleY(1.15); }
+
 .monster.is-chomping .monster-art {
   animation: monster-chomp 240ms ease-out;
 }

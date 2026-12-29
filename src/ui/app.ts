@@ -2,7 +2,7 @@ import { createGameState, playMove } from '../game/engine';
 import { LEVELS } from '../game/levels';
 import { applyPour, getPourCount, getTopRun, isPoleDisabled } from '../game/rules';
 import type { BoardState, GameStatus, MoveResult } from '../game/types';
-import { animateClear, animatePour, prefersReducedMotion } from './animations';
+import { animateClear, animatePour, animateVictory, prefersReducedMotion } from './animations';
 import { createAudio } from './audio';
 import { renderBoard } from './renderBoard';
 import { renderHud, renderMonster } from './renderHud';
@@ -174,6 +174,11 @@ export function mountApp(root: HTMLDivElement): void {
 
     const pouredBoard = boardSlot.querySelector<HTMLElement>('#board');
     if (!pouredBoard) return;
+
+    if (result.status === 'won') {
+      await animateVictory(shell, pouredBoard, monster, result);
+      return;
+    }
     for (const poleIndex of result.clearedPoles) {
       await animateClear(shell, pouredBoard, poleIndex, monster);
     }
@@ -236,8 +241,10 @@ export function mountApp(root: HTMLDivElement): void {
     const result = playMove(state, selectedPole, index);
 
     audio.play('pour', result.pour.count);
-    if (result.clearedPoles.length > 0 || result.eatenEmptyPoles.length > 0) {
-      const chompDelay = prefersReducedMotion() ? 100 : 200;
+    const hasClear = result.clearedPoles.length > 0 || result.eatenEmptyPoles.length > 0;
+    if (hasClear || result.status === 'won') {
+      if (result.status === 'won' && !prefersReducedMotion()) audio.play('jump');
+      const chompDelay = prefersReducedMotion() ? 100 : result.status === 'won' ? 450 : 200;
       window.setTimeout(() => audio.play('chomp'), chompDelay);
     }
 

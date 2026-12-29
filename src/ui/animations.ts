@@ -1,4 +1,4 @@
-import type { Pour } from '../game/types';
+import type { MoveResult, Pour } from '../game/types';
 
 /** Animate the moving top-run donuts from source pole to destination pole. */
 export async function animatePour(
@@ -113,6 +113,46 @@ export async function animateClear(
     }
     // Keep the source pole hidden: it was eaten, and later clear phases (e.g. leftover
     // empty poles on win) must not reveal its old stack before the final render.
+  }
+}
+
+/** Win celebration: the monster leaps toward the board, gobbles the last pole/canes, then lands. */
+export async function animateVictory(
+  shell: HTMLElement,
+  board: HTMLElement,
+  monster: HTMLElement,
+  result: MoveResult,
+): Promise<void> {
+  const boardBottom = board.getBoundingClientRect().bottom;
+  const monsterTop = monster.getBoundingClientRect().top;
+  const height = Math.min(180, Math.max(95, monsterTop - boardBottom + 60));
+
+  const jump = monster.animate(
+    [
+      { transform: 'translateY(0) scale(1, 1)', offset: 0 },
+      { transform: 'translateY(10px) scale(1.08, 0.9)', offset: 0.08 },
+      { transform: `translateY(${-height}px) scale(0.94, 1.08)`, offset: 0.32 },
+      { transform: `translateY(${-height}px) scale(1.02, 0.98)`, offset: 0.62 },
+      { transform: 'translateY(0) scale(1.1, 0.88)', offset: 0.84 },
+      { transform: 'translateY(0) scale(1, 1)', offset: 1 },
+    ],
+    { duration: 760, easing: 'ease-in-out' },
+  );
+
+  monster.classList.add('is-munching');
+  try {
+    // Let the monster reach the apex before the last pole/canes fly into its mouth.
+    await new Promise((resolve) => window.setTimeout(resolve, 230));
+    const clears: Promise<void>[] = [];
+    for (const poleIndex of result.clearedPoles) {
+      clears.push(animateClear(shell, board, poleIndex, monster, 230));
+    }
+    for (const [i, poleIndex] of result.eatenEmptyPoles.entries()) {
+      clears.push(animateClear(shell, board, poleIndex, monster, 230, i * 35));
+    }
+    await Promise.all([...clears, jump.finished.catch(() => {})]);
+  } finally {
+    monster.classList.remove('is-munching');
   }
 }
 

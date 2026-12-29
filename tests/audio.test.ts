@@ -222,6 +222,16 @@ describe('audio controller', () => {
     audio.dispose();
   });
 
+  it('plays the victory leap chirp when enabled', () => {
+    const audio = createAudio({ createContext: () => factory() });
+    doc.fire('pointerdown');
+    const ctx = contexts[0];
+    const before = ctx.oscillators.length;
+    audio.play('jump');
+    expect(ctx.oscillators.length).toBe(before + 1);
+    audio.dispose();
+  });
+
   it('renders one accessible speaker toggle reflecting the persisted preference', () => {
     expect(renderHud(1, 50, 'playing', true)).toContain(
       '<button type="button" id="audio-btn" class="audio-btn" aria-pressed="true" aria-label="Mute music and sounds">🔊</button>',

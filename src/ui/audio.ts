@@ -1,6 +1,6 @@
 import { loadAudioEnabled, saveAudioEnabled } from './storage';
 
-export type SoundEffect = 'select' | 'pour' | 'invalid' | 'chomp' | 'win' | 'stuck';
+export type SoundEffect = 'select' | 'pour' | 'invalid' | 'chomp' | 'jump' | 'win' | 'stuck';
 
 export interface AudioController {
   readonly enabled: boolean;
@@ -271,6 +271,9 @@ export function createAudio(options: AudioOptions = {}): AudioController {
         case 'chomp':
           tone(45, now, 0.16, 'sine', bus, 0.7, 36);
           crunch(now);
+          break;
+        case 'jump':
+          tone(55, now, 0.22, 'triangle', bus, 0.45, 79);
           break;
         case 'win':
           [72, 76, 79, 84].forEach((midi, i) => tone(midi, now + i * 0.11, 0.28, 'triangle', bus, 0.45));
