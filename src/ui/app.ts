@@ -9,8 +9,6 @@ import { renderHud, renderMonster } from './renderHud';
 import { renderOverlay, type OverlayKind } from './renderOverlay';
 import { isLevelUnlocked, loadProgress, saveProgress, withCompletedLevel, withLastLevel } from './storage';
 
-const DEFAULT_MESSAGE = 'Tap a pole, then tap a destination.';
-
 export function mountApp(root: HTMLDivElement): void {
   const levelIds = LEVELS.map((level) => level.id);
   const audio = createAudio();
@@ -24,7 +22,9 @@ export function mountApp(root: HTMLDivElement): void {
   let invalidPole: number | null = null;
   let animating = false;
   let overlay: OverlayKind = 'none';
-  let statusMessage = DEFAULT_MESSAGE;
+  let overlayBeforeHowto: OverlayKind = 'none';
+  let statusMessage = '';
+  let loadToken = 0;
 
   root.innerHTML = `
     <main class="app">
@@ -50,7 +50,7 @@ export function mountApp(root: HTMLDivElement): void {
     root.style.setProperty('--capacity', String(state.capacity));
     hudSlot.innerHTML = renderHud(levelIndex + 1, LEVELS.length, gameStatus, audio.enabled);
     boardSlot.innerHTML = renderBoard(state, selectedPole, invalidPole);
-    tableSlot.innerHTML = renderMonster();
+    tableSlot.innerHTML = renderMonster(false, gameStatus === 'won');
     overlaySlot.innerHTML = renderOverlay({
       kind: overlay,
       levelIds,
@@ -73,6 +73,11 @@ export function mountApp(root: HTMLDivElement): void {
         button.setAttribute('aria-label', on ? 'Mute music and sounds' : 'Unmute music and sounds');
       }
     });
+    hudSlot.querySelector<HTMLButtonElement>('#howto-btn')?.addEventListener('click', () => {
+      overlayBeforeHowto = overlay;
+      overlay = 'howto';
+      render();
+    });
     hudSlot.querySelector<HTMLButtonElement>('#retry-btn')?.addEventListener('click', resetLevel);
     hudSlot.querySelector<HTMLButtonElement>('#levels-btn')?.addEventListener('click', () => {
       overlay = 'levels';
@@ -82,13 +87,15 @@ export function mountApp(root: HTMLDivElement): void {
 
   function setControlsDisabled(disabled: boolean): void {
     hudSlot.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
-      button.disabled = disabled && button.id !== 'audio-btn';
+      button.disabled = disabled && button.id !== 'audio-btn' && button.id !== 'howto-btn';
     });
   }
 
   function bindOverlayButtons(): void {
     overlaySlot.querySelector<HTMLButtonElement>('#close-overlay-btn')?.addEventListener('click', () => {
-      overlay = gameStatus === 'won' ? 'win' : gameStatus === 'stuck' ? 'stuck' : 'none';
+      overlay = overlay === 'howto'
+        ? overlayBeforeHowto
+        : gameStatus === 'won' ? 'win' : gameStatus === 'stuck' ? 'stuck' : 'none';
       render();
     });
     overlaySlot.querySelector<HTMLButtonElement>('#next-btn')?.addEventListener('click', () => {
@@ -137,13 +144,14 @@ export function mountApp(root: HTMLDivElement): void {
   }
 
   function loadLevel(index: number): void {
+    loadToken++;
     levelIndex = index;
     state = createGameState(LEVELS[levelIndex]);
     gameStatus = 'playing';
     selectedPole = null;
     invalidPole = null;
     overlay = 'none';
-    statusMessage = DEFAULT_MESSAGE;
+    statusMessage = '';
     progress = withLastLevel(progress, LEVELS[levelIndex].id);
     saveProgress(progress);
     render();
@@ -183,9 +191,7 @@ export function mountApp(root: HTMLDivElement): void {
     invalidPole = null;
 
     if (gameStatus !== 'playing') {
-      statusMessage = gameStatus === 'won'
-        ? 'Level complete! Choose Next Level or Retry.'
-        : 'No legal moves left — press Retry.';
+      statusMessage = gameStatus === 'stuck' ? 'No legal moves left — press Retry.' : '';
       statusEl.textContent = statusMessage;
       updateSelectionVisuals();
       return;
@@ -202,8 +208,8 @@ export function mountApp(root: HTMLDivElement): void {
       }
       audio.play('select');
       selectedPole = index;
-      statusMessage = `${run.count} donut${run.count === 1 ? '' : 's'} lifted — tap a destination.`;
-      statusEl.textContent = statusMessage;
+      statusMessage = '';
+      statusEl.textContent = '';
       updateSelectionVisuals();
       return;
     }
@@ -211,8 +217,8 @@ export function mountApp(root: HTMLDivElement): void {
     if (selectedPole === index) {
       audio.play('select');
       selectedPole = null;
-      statusMessage = DEFAULT_MESSAGE;
-      statusEl.textContent = statusMessage;
+      statusMessage = '';
+      statusEl.textContent = '';
       updateSelectionVisuals();
       return;
     }
@@ -239,8 +245,8 @@ export function mountApp(root: HTMLDivElement): void {
     invalidPole = null;
     animating = true;
     setControlsDisabled(true);
-    statusEl.textContent =
-      result.clearedPoles.length > 0 || result.eatenEmptyPoles.length > 0 ? 'Chomp!' : 'Pouring…';
+    statusMessage = '';
+    statusEl.textContent = '';
     updateSelectionVisuals();
 
     try {
@@ -256,16 +262,25 @@ export function mountApp(root: HTMLDivElement): void {
       audio.play('win');
       progress = withCompletedLevel(progress, LEVELS[levelIndex].id);
       saveProgress(progress);
-      statusMessage = 'Level complete! The blob monster is happy.';
-      overlay = 'win';
+      statusMessage = '';
+      // Let the monster's full-belly snooze play before the win card covers the board.
+      if (prefersReducedMotion()) {
+        overlay = 'win';
+      } else {
+        const token = loadToken;
+        window.setTimeout(() => {
+          if (loadToken === token && gameStatus === 'won' && overlay === 'none') {
+            overlay = 'win';
+            render();
+          }
+        }, 950);
+      }
     } else if (gameStatus === 'stuck') {
       audio.play('stuck');
       statusMessage = 'No legal moves left — press Retry.';
       overlay = 'stuck';
-    } else if (result.clearedPoles.length > 0) {
-      statusMessage = 'Chomp! A completed pole was cleared.';
     } else {
-      statusMessage = DEFAULT_MESSAGE;
+      statusMessage = '';
     }
 
     render();

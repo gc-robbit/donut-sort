@@ -11,6 +11,7 @@ export function renderHud(levelNumber: number, totalLevels: number, status: Game
         <p id="level-label">${heading}</p>
       </div>
       <div class="controls">
+        <button type="button" id="howto-btn" class="howto-btn" aria-label="How to play" title="How to play">?</button>
         <button type="button" id="audio-btn" class="audio-btn" aria-pressed="${audioEnabled}" aria-label="${audioLabel}">${audioEnabled ? '🔊' : '🔇'}</button>
         <button type="button" id="retry-btn">Retry</button>
         <button type="button" id="levels-btn">Levels</button>
@@ -23,10 +24,10 @@ export function renderStatusMessage(message: string): string {
   return `<p class="status" id="status" role="status">${message}</p>`;
 }
 
-export function renderMonster(chomping = false): string {
+export function renderMonster(chomping = false, full = false): string {
   return `
-    <div class="table" aria-label="Table">
-      <div class="monster ${chomping ? 'is-chomping' : ''}" role="img" aria-label="Friendly blob monster">
+    <div class="table${full ? ' is-full' : ''}" aria-label="Table">
+      <div class="monster ${chomping ? 'is-chomping' : ''}${full ? ' is-full' : ''}" role="img" aria-label="Friendly blob monster">
         <svg class="monster-art" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="blob-body" x1="0" y1="0" x2="0" y2="1">
