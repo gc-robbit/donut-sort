@@ -200,10 +200,11 @@ To avoid unsolvable or frustrating boards (especially with no undo):
 - Win/fail detection (all cleared / no legal moves; monster eats remaining empty poles on win) + retry
 - Responsive mobile/desktop layout + GitHub Pages deploy
 
-**Full MVP — remaining work, in decided order**
+**Full MVP — complete**
 1. **Real graphics (done):** SVG/CSS donut, sugar-cane pole, and blob monster art (see Visual & audio direction)
 2. **50 levels (done):** curated offline pack grown from 18 to 50 (20 easy + 20 medium + 10 challenging), verified solvable and fair
 3. **Audio (done):** music + SFX together under one persisted on/off toggle (`src/ui/audio.ts`, Web Audio synthesis)
+4. **Final polish (done):** centered HUD with how-to-play overlay, cane-only capacity lines, trimmed in-progress wording, sleepy full monster, and a victory leap that gobbles the last poles
 
 Already done: level progression + completion-only local save (`localStorage`), win/stuck overlays, completion celebration.
 
@@ -229,11 +230,12 @@ Already done: level progression + completion-only local save (`localStorage`), w
 
 ---
 
-## Remaining work (decided order)
+## Work completed (decided order)
 
 1. **Real graphics (done):** layered SVG/CSS donut art (distinct icing + toppings/patterns per type), textured sugar-cane poles, SVG blob monster with chomp states and donut thought bubble; kept existing DOM/animation hooks, verified mobile + desktop.
 2. **More levels (18 → 50, done):** 20 easy + 20 medium + 10 challenging, curated with `scripts/generate-levels.ts` and `npm run validate:levels` (solvability, optimal depth, zero immediate traps, zero reachable dead ends on easy levels, hidden-stack timing); tests generalized for the 50-level band structure.
-3. **Music + SFX (next):** one audio module, one persisted on/off toggle, Web Audio synthesis, first-tap activation, tab-hidden pause.
+3. **Music + SFX (done):** one audio module, one persisted on/off toggle, Web Audio synthesis, first-tap activation, tab-hidden pause.
+4. **Live playtest + cleanup (done):** verified the deployed GitHub Pages build across mobile and desktop (audio gating/persistence, how-to-play, win leap, progression, 8-pole layouts, stuck state) with no console or network errors.
 
 **Post-MVP horizon (not built now):** scale the offline curated pack toward thousands of levels; optional solver-based hint button; no undo/history.
 
