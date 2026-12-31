@@ -232,3 +232,62 @@ export function revealMoveableTopRuns(state: BoardState): BoardState {
   const anyHidden = nextHidden.some((flags) => flags.some(Boolean));
   return { ...state, hidden: anyHidden ? nextHidden : undefined };
 }
+
+/** Permanent reveal of the top contiguous same-type run of one pole. */
+export function revealTopRun(state: BoardState, poleIndex: number): BoardState {
+  if (!state.hidden) return state;
+  const pole = state.poles[poleIndex];
+  const flags = state.hidden[poleIndex];
+  const run = getTopRun(pole);
+  if (!pole || !flags || !run) return state;
+
+  const runStart = pole.length - run.count;
+  let changed = false;
+  const nextFlags = [...flags];
+  for (let i = runStart; i < pole.length; i++) {
+    if (nextFlags[i]) {
+      nextFlags[i] = false;
+      changed = true;
+    }
+  }
+  if (!changed) return state;
+
+  const nextHidden = state.hidden.map((row, index) => index === poleIndex ? nextFlags : row);
+  const anyHidden = nextHidden.some((row) => row.some(Boolean));
+  return { ...state, hidden: anyHidden ? nextHidden : undefined };
+}
+
+/**
+ * Reveal every hidden top run that is usable in a legal pour: either it can be
+ * poured out, or a matching donut from another pole can legally pour onto it
+ * (which reveals its type to the player). Donuts below the top run stay hidden.
+ */
+export function revealAvailableTopRuns(state: BoardState): BoardState {
+  let next = revealMoveableTopRuns(state);
+  if (!next.hidden) return next;
+
+  let changed = false;
+  const hidden = next.hidden.map((flags) => [...flags]);
+
+  for (let to = 0; to < next.poles.length; to++) {
+    const pole = next.poles[to];
+    const run = getTopRun(pole);
+    if (!run) continue;
+    const runStart = pole.length - run.count;
+    if (!hidden[to].slice(runStart).some(Boolean)) continue;
+    const canReceive = next.poles.some((_, from) => from !== to && canPour(next, from, to));
+    if (!canReceive) continue;
+    for (let i = runStart; i < pole.length; i++) {
+      if (hidden[to][i]) {
+        hidden[to][i] = false;
+        changed = true;
+      }
+    }
+  }
+
+  if (changed) {
+    const anyHidden = hidden.some((flags) => flags.some(Boolean));
+    next = { ...next, hidden: anyHidden ? hidden : undefined };
+  }
+  return next;
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildAnimationState, createGameState, playMove } from '../src/game/engine';
 import { LEVELS, PROTOTYPE_LEVELS } from '../src/game/levels';
-import { applyPour, canPour, isDonutHidden, revealMoveableTopRuns } from '../src/game/rules';
+import { applyPour, canPour, getTopRun, isDonutHidden, revealMoveableTopRuns } from '../src/game/rules';
 import { solve } from '../src/game/solver';
 import type { BoardState, LevelDef } from '../src/game/types';
 import { renderBoard } from '../src/ui/renderBoard';
@@ -154,6 +154,63 @@ describe('hidden stacks (per-stack hidden donuts)', () => {
         }
       }
     }
+  });
+
+  it('reveals a hidden top run when a matching pour can land on it (level 24)', () => {
+    // Level 24 (proto-38) after 3->1, 2->3, 2->1, 2->5, 3->2 (1-based poles):
+    // the hidden stack now tops with two yellow donuts that can receive a yellow
+    // pour from poles 4 or 6, so they must not stay '?' while usable.
+    const def = LEVELS[23];
+    expect(def.id).toBe('proto-38');
+    let state = createGameState(def);
+    for (const [from, to] of [[2, 0], [1, 2], [1, 0], [1, 4], [2, 1]] as const) {
+      state = playMove(state, from, to).state;
+    }
+    expect(state.poles).toEqual([[1, 1], [0, 0, 0], [3, 3], [1, 2, 2, 3], [2], [1, 2, 0, 3]]);
+    expect(state.hidden).toBeUndefined();
+    expect(renderBoard(state, null)).not.toContain('>?</div>');
+  });
+
+  it('reveals the destination top run when a matching pour lands on hidden donuts', () => {
+    const state: BoardState = {
+      capacity: 4,
+      poles: [[3], [3, 3], []],
+      hidden: [[false], [true, true], []],
+    };
+    const after = playMove(state, 0, 1).state;
+    expect(after.poles[1]).toEqual([3, 3, 3]);
+    expect(after.hidden).toBeUndefined(); // no hidden donuts remain anywhere
+  });
+
+  it('never leaves a hidden top run usable as a source or destination in level 24', () => {
+    const start = createGameState(LEVELS[23]);
+    const seen = new Set<string>();
+    const queue: BoardState[] = [start];
+    while (queue.length) {
+      const state = queue.shift()!;
+      const key = JSON.stringify([state.poles, state.hidden, state.disabledPoles]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      for (let p = 0; p < state.poles.length; p++) {
+        const run = getTopRun(state.poles[p]);
+        if (!run) continue;
+        const runStart = state.poles[p].length - run.count;
+        const hiddenRun = (state.hidden?.[p] ?? []).slice(runStart).some(Boolean);
+        if (!hiddenRun) continue;
+        const usable = state.poles.some((_, other) =>
+          other !== p && (canPour(state, p, other) || canPour(state, other, p)),
+        );
+        expect(usable, `${key} pole ${p}`).toBe(false);
+      }
+      if (seen.size > 9000) break;
+      for (let from = 0; from < state.poles.length; from++) {
+        for (let to = 0; to < state.poles.length; to++) {
+          if (canPour(state, from, to)) queue.push(playMove(state, from, to).state);
+        }
+      }
+    }
+    expect(seen.size).toBeGreaterThan(1000);
   });
 
   it('unhides as needed during playthroughs of curated hidden-stack levels', () => {
