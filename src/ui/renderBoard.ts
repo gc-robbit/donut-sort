@@ -48,6 +48,7 @@ function renderDonut(type: DonutType, lifted: boolean, visible: boolean): string
     return `<div class="${classes}" aria-label="Hidden donut">?</div>`;
   }
 
-  const classes = ['donut', `color-${type % 8}`, lifted ? 'is-lifted' : ''].filter(Boolean).join(' ');
-  return `<div class="${classes}" aria-label="Donut type ${type + 1}"></div>`;
+  const flavor = type % 8;
+  const classes = ['donut', `color-${flavor}`, lifted ? 'is-lifted' : ''].filter(Boolean).join(' ');
+  return `<div class="${classes}" aria-label="Donut type ${type + 1}"><svg class="donut-art" viewBox="0 0 120 48" aria-hidden="true"><use href="#donut-${flavor}"/></svg></div>`;
 }

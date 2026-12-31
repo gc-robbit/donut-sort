@@ -38,19 +38,26 @@ export function renderMonster(chomping = false, full = false): string {
           <ellipse cx="90" cy="110" rx="62" ry="8" fill="rgba(90,55,30,0.14)" />
           <path d="M30 92 C18 84 12 72 16 64 C20 57 30 58 36 66" fill="#84d8c2" stroke="#3f8f7b" stroke-width="3" stroke-linecap="round" />
           <path d="M150 92 C162 84 168 72 164 64 C160 57 150 58 144 66" fill="#84d8c2" stroke="#3f8f7b" stroke-width="3" stroke-linecap="round" />
-          <path d="M26 98 C18 76 26 40 50 24 C72 10 108 10 130 24 C154 40 162 76 154 98 C148 110 32 110 26 98 Z" fill="url(#blob-body)" stroke="#3f8f7b" stroke-width="3.5" />
-          <path d="M46 36 C54 26 68 20 82 20" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="5" stroke-linecap="round" />
-          <ellipse cx="54" cy="76" rx="11" ry="6" fill="#ff9cb8" opacity="0.55" />
-          <ellipse cx="126" cy="76" rx="11" ry="6" fill="#ff9cb8" opacity="0.55" />
+          <g class="monster-body">
+            <path d="M26 98 C18 76 26 40 50 24 C72 10 108 10 130 24 C154 40 162 76 154 98 C148 110 32 110 26 98 Z" fill="url(#blob-body)" stroke="#3f8f7b" stroke-width="3.5" />
+            <ellipse class="monster-belly" cx="90" cy="90" rx="42" ry="12" fill="rgba(255,255,255,0.22)" />
+            <path d="M46 36 C54 26 68 20 82 20" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="5" stroke-linecap="round" />
+          </g>
+          <ellipse class="monster-cheek" cx="54" cy="76" rx="11" ry="6" fill="#ff9cb8" opacity="0.55" />
+          <ellipse class="monster-cheek" cx="126" cy="76" rx="11" ry="6" fill="#ff9cb8" opacity="0.55" />
           <g class="monster-eye">
             <ellipse cx="68" cy="60" rx="10" ry="12" fill="#fffdf9" stroke="#3f8f7b" stroke-width="2" />
-            <circle cx="70" cy="62" r="5" fill="#2f2a28" />
-            <circle cx="72" cy="59" r="1.8" fill="#ffffff" />
+            <g class="monster-pupil">
+              <circle cx="70" cy="62" r="5" fill="#2f2a28" />
+              <circle cx="72" cy="59" r="1.8" fill="#ffffff" />
+            </g>
           </g>
           <g class="monster-eye">
             <ellipse cx="112" cy="60" rx="10" ry="12" fill="#fffdf9" stroke="#3f8f7b" stroke-width="2" />
-            <circle cx="110" cy="62" r="5" fill="#2f2a28" />
-            <circle cx="112" cy="59" r="1.8" fill="#ffffff" />
+            <g class="monster-pupil">
+              <circle cx="110" cy="62" r="5" fill="#2f2a28" />
+              <circle cx="112" cy="59" r="1.8" fill="#ffffff" />
+            </g>
           </g>
           <g class="monster-mouth">
             <path class="mouth-closed" d="M76 80 Q90 93 104 80" fill="none" stroke="#4a2f3a" stroke-width="3.5" stroke-linecap="round" />

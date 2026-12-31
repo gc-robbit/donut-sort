@@ -28,6 +28,7 @@ function sprinkleBurst(
   y: number,
   count = 14,
   spread = 1,
+  colors: readonly string[] = SPRINKLE_COLORS,
 ): void {
   if (prefersReducedMotion()) return;
   for (let i = 0; i < count; i++) {
@@ -35,7 +36,7 @@ function sprinkleBurst(
     particle.className = 'sprinkle';
     particle.style.left = `${x}px`;
     particle.style.top = `${y}px`;
-    particle.style.background = SPRINKLE_COLORS[i % SPRINKLE_COLORS.length];
+    particle.style.background = colors[i % colors.length];
     const dx = (Math.random() * 2 - 1) * 58 * spread;
     const dy = (-18 - Math.random() * 62) * spread;
     const rot = (Math.random() * 2 - 1) * 360;
@@ -234,7 +235,17 @@ export async function animateVictory(
     await Promise.all([...clears, jump.finished.catch(() => {})]);
 
     const shellRect = shell.getBoundingClientRect();
+    const monsterRect = monster.getBoundingClientRect();
     sprinkleBurst(shell, shellRect.width / 2, shellRect.height * 0.32, 20, 1.3);
+    // Small dust puff where the monster lands back on the table.
+    sprinkleBurst(
+      shell,
+      monsterRect.left + monsterRect.width / 2 - shellRect.left,
+      monsterRect.bottom - shellRect.top - 6,
+      8,
+      0.55,
+      ['#e8d3b6', '#f6e5cb', '#d6a367'],
+    );
   } finally {
     monster.classList.remove('is-munching');
   }

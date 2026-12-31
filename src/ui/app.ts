@@ -7,6 +7,7 @@ import { createAudio } from './audio';
 import { renderBoard } from './renderBoard';
 import { renderHud, renderMonster } from './renderHud';
 import { renderOverlay, type OverlayKind } from './renderOverlay';
+import { renderDonutSprites } from './renderSprites';
 import { isLevelUnlocked, loadProgress, saveProgress, withCompletedLevel, withLastLevel } from './storage';
 
 export function mountApp(root: HTMLDivElement): void {
@@ -25,8 +26,12 @@ export function mountApp(root: HTMLDivElement): void {
   let overlayBeforeHowto: OverlayKind = 'none';
   let statusMessage = '';
   let loadToken = 0;
+  let eatenDonuts = 0;
+  let levelDonutCount = 1;
+  let lookTarget: number | null = null;
 
   root.innerHTML = `
+    ${renderDonutSprites()}
     <main class="app">
       <div id="hud-slot"></div>
       <section class="game-shell" aria-label="Game board">
@@ -45,12 +50,39 @@ export function mountApp(root: HTMLDivElement): void {
   const statusEl = root.querySelector<HTMLParagraphElement>('#status')!;
   const shell = root.querySelector<HTMLElement>('.game-shell')!;
 
+  /** Keep the monster's gaze and belly in sync with the current board. */
+  function syncMonsterVisuals(): void {
+    const monster = tableSlot.querySelector<HTMLElement>('.monster');
+    if (!monster) return;
+    const fill = Math.min(1, eatenDonuts / levelDonutCount);
+    monster.style.setProperty('--belly-x', String(1 + fill * 0.06));
+    monster.style.setProperty('--belly-y', String(1 + fill * 0.04));
+    monster.style.setProperty('--belly-scale', String(1 + fill * 0.18));
+
+    let lookX = 0;
+    let lookY = 0;
+    if (lookTarget !== null) {
+      const board = boardSlot.querySelector<HTMLElement>('#board');
+      const poleEl = board?.querySelector<HTMLElement>(`.pole[data-pole-index="${lookTarget}"]`);
+      if (board && poleEl) {
+        const boardRect = board.getBoundingClientRect();
+        const poleRect = poleEl.getBoundingClientRect();
+        const dx = (poleRect.left + poleRect.width / 2) - (boardRect.left + boardRect.width / 2);
+        lookX = Math.max(-3.5, Math.min(3.5, dx / Math.max(1, boardRect.width) * 7));
+        lookY = -1.5;
+      }
+    }
+    monster.style.setProperty('--look-x', `${lookX.toFixed(1)}px`);
+    monster.style.setProperty('--look-y', `${lookY.toFixed(1)}px`);
+  }
+
   function render(): void {
     // Keep slot-line geometry in sync with the rules (also inherited by flying pole clones).
     root.style.setProperty('--capacity', String(state.capacity));
     hudSlot.innerHTML = renderHud(levelIndex + 1, LEVELS.length, gameStatus, audio.enabled);
     boardSlot.innerHTML = renderBoard(state, selectedPole, invalidPole);
     tableSlot.innerHTML = renderMonster(false, gameStatus === 'won');
+    syncMonsterVisuals();
     overlaySlot.innerHTML = renderOverlay({
       kind: overlay,
       levelIds,
@@ -141,6 +173,7 @@ export function mountApp(root: HTMLDivElement): void {
         invalidEl.classList.add('is-invalid');
       }
     }
+    syncMonsterVisuals();
   }
 
   /** Stereo position of a pole relative to the board center, for spatial audio. */
@@ -169,6 +202,9 @@ export function mountApp(root: HTMLDivElement): void {
     clearTransientEffects(shell);
     levelIndex = index;
     state = createGameState(LEVELS[levelIndex]);
+    eatenDonuts = 0;
+    levelDonutCount = Math.max(1, state.poles.reduce((sum, pole) => sum + pole.length, 0));
+    lookTarget = null;
     audio.setIntensity(0);
     gameStatus = 'playing';
     selectedPole = null;
@@ -236,6 +272,7 @@ export function mountApp(root: HTMLDivElement): void {
       }
       audio.play('select', 1, { pan: polePan(index), pitch: (run.type % 4) * 2 });
       selectedPole = index;
+      lookTarget = index;
       statusMessage = '';
       statusEl.textContent = '';
       updateSelectionVisuals();
@@ -245,6 +282,7 @@ export function mountApp(root: HTMLDivElement): void {
     if (selectedPole === index) {
       audio.play('select', 1, { pan: polePan(index), pitch: -3 });
       selectedPole = null;
+      lookTarget = null;
       statusMessage = '';
       statusEl.textContent = '';
       updateSelectionVisuals();
@@ -275,6 +313,8 @@ export function mountApp(root: HTMLDivElement): void {
       window.setTimeout(() => audio.play('chomp'), chompDelay);
     }
 
+    eatenDonuts += result.clearedPoles.length * state.capacity;
+    lookTarget = index;
     selectedPole = null;
     invalidPole = null;
     animating = true;
@@ -318,6 +358,7 @@ export function mountApp(root: HTMLDivElement): void {
       statusMessage = '';
     }
 
+    lookTarget = null;
     render();
     triggerCaneWobble(boardSlot, result.pour.to);
   }
