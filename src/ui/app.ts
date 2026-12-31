@@ -2,7 +2,7 @@ import { buildAnimationState, createGameState, playMove } from '../game/engine';
 import { LEVELS } from '../game/levels';
 import { applyPour, getPourCount, getTopRun, isPoleDisabled } from '../game/rules';
 import type { BoardState, GameStatus, MoveResult } from '../game/types';
-import { animateClear, animatePour, animateVictory, prefersReducedMotion } from './animations';
+import { animateClear, animatePour, animateVictory, clearTransientEffects, prefersReducedMotion, triggerCaneWobble } from './animations';
 import { createAudio } from './audio';
 import { renderBoard } from './renderBoard';
 import { renderHud, renderMonster } from './renderHud';
@@ -143,10 +143,33 @@ export function mountApp(root: HTMLDivElement): void {
     }
   }
 
+  /** Stereo position of a pole relative to the board center, for spatial audio. */
+  function polePan(index: number): number {
+    const count = state.poles.length;
+    if (count <= 1) return 0;
+    const board = boardSlot.querySelector<HTMLElement>('#board');
+    const poleEl = board?.querySelector<HTMLElement>(`.pole[data-pole-index="${index}"]`);
+    const boardRect = board?.getBoundingClientRect();
+    if (poleEl && boardRect && boardRect.width > 0) {
+      const rect = poleEl.getBoundingClientRect();
+      const ratio = (rect.left + rect.width / 2 - (boardRect.left + boardRect.width / 2)) / (boardRect.width / 2);
+      return Math.max(-0.8, Math.min(0.8, ratio));
+    }
+    return (index / (count - 1)) * 1.6 - 0.8;
+  }
+
+  /** Brighten the adaptive music bed as poles are retired. */
+  function syncAudioIntensity(): void {
+    const retired = state.disabledPoles?.filter(Boolean).length ?? 0;
+    audio.setIntensity(state.poles.length > 0 ? retired / state.poles.length : 0);
+  }
+
   function loadLevel(index: number): void {
     loadToken++;
+    clearTransientEffects(shell);
     levelIndex = index;
     state = createGameState(LEVELS[levelIndex]);
+    audio.setIntensity(0);
     gameStatus = 'playing';
     selectedPole = null;
     invalidPole = null;
@@ -205,13 +228,13 @@ export function mountApp(root: HTMLDivElement): void {
     if (selectedPole === null) {
       const run = getTopRun(state.poles[index] ?? []);
       if (!run) {
-        audio.play('invalid');
+        audio.play('invalid', 1, { pan: polePan(index) });
         statusMessage = 'That pole is empty — pick a pole with donuts.';
         statusEl.textContent = statusMessage;
         updateSelectionVisuals();
         return;
       }
-      audio.play('select');
+      audio.play('select', 1, { pan: polePan(index), pitch: (run.type % 4) * 2 });
       selectedPole = index;
       statusMessage = '';
       statusEl.textContent = '';
@@ -220,7 +243,7 @@ export function mountApp(root: HTMLDivElement): void {
     }
 
     if (selectedPole === index) {
-      audio.play('select');
+      audio.play('select', 1, { pan: polePan(index), pitch: -3 });
       selectedPole = null;
       statusMessage = '';
       statusEl.textContent = '';
@@ -229,7 +252,7 @@ export function mountApp(root: HTMLDivElement): void {
     }
 
     if (getPourCount(state, selectedPole, index) === 0) {
-      audio.play('invalid');
+      audio.play('invalid', 1, { pan: polePan(index) });
       invalidPole = index;
       statusMessage = 'Can’t pour there — try an empty pole or a matching top donut.';
       statusEl.textContent = statusMessage;
@@ -240,7 +263,11 @@ export function mountApp(root: HTMLDivElement): void {
     const poured = applyPour(state, selectedPole, index);
     const result = playMove(state, selectedPole, index);
 
-    audio.play('pour', result.pour.count);
+    audio.play('pour', result.pour.count, {
+      pan: polePan(result.pour.from),
+      panTo: polePan(result.pour.to),
+      pitch: ((getTopRun(state.poles[result.pour.from])?.type ?? 0) % 4) * 2,
+    });
     const hasClear = result.clearedPoles.length > 0 || result.eatenEmptyPoles.length > 0;
     if (hasClear || result.status === 'won') {
       if (result.status === 'won' && !prefersReducedMotion()) audio.play('jump');
@@ -264,6 +291,7 @@ export function mountApp(root: HTMLDivElement): void {
 
     state = result.state;
     gameStatus = result.status;
+    syncAudioIntensity();
 
     if (gameStatus === 'won') {
       audio.play('win');
@@ -291,6 +319,7 @@ export function mountApp(root: HTMLDivElement): void {
     }
 
     render();
+    triggerCaneWobble(boardSlot, result.pour.to);
   }
 
   boardSlot.addEventListener('click', (event) => {

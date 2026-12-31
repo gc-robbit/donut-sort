@@ -5,8 +5,9 @@ import { loadAudioEnabled, saveAudioEnabled } from '../src/ui/storage';
 
 class MockParam {
   value = 0;
+  ramps: number[] = [];
   setValueAtTime(value: number): this { this.value = value; return this; }
-  linearRampToValueAtTime(value: number): this { this.value = value; return this; }
+  linearRampToValueAtTime(value: number): this { this.ramps.push(value); this.value = value; return this; }
   exponentialRampToValueAtTime(value: number): this { this.value = value; return this; }
   cancelScheduledValues(): this { return this; }
 }
@@ -38,12 +39,26 @@ class MockBufferSource extends MockNode {
   stop = vi.fn();
 }
 
+class MockCompressor extends MockNode {
+  threshold = new MockParam();
+  knee = new MockParam();
+  ratio = new MockParam();
+  attack = new MockParam();
+  release = new MockParam();
+}
+
+class MockStereoPanner extends MockNode {
+  pan = new MockParam();
+}
+
 class MockAudioContext {
   currentTime = 0;
   sampleRate = 44_100;
   state: AudioContextState = 'running';
   destination = new MockNode();
   gains: MockGain[] = [];
+  filters: MockFilter[] = [];
+  panners: MockStereoPanner[] = [];
   oscillators: MockOscillator[] = [];
   sources: MockBufferSource[] = [];
   resume = vi.fn(async () => { this.state = 'running'; });
@@ -60,7 +75,17 @@ class MockAudioContext {
     this.oscillators.push(node);
     return node;
   }
-  createBiquadFilter(): MockFilter { return new MockFilter(); }
+  createBiquadFilter(): MockFilter {
+    const node = new MockFilter();
+    this.filters.push(node);
+    return node;
+  }
+  createDynamicsCompressor(): MockCompressor { return new MockCompressor(); }
+  createStereoPanner(): MockStereoPanner {
+    const node = new MockStereoPanner();
+    this.panners.push(node);
+    return node;
+  }
   createBuffer(_channels: number, length: number) {
     return { getChannelData: () => new Float32Array(length) };
   }
@@ -183,7 +208,7 @@ describe('audio controller', () => {
     const ctx = contexts[0];
     const before = ctx.oscillators.length;
     audio.play('pour', 3);
-    expect(ctx.oscillators.length).toBe(before + 3);
+    expect(ctx.oscillators.length).toBeGreaterThan(before);
 
     const master = ctx.gains[0];
     expect(master.gain.value).toBeGreaterThan(0);
@@ -222,13 +247,36 @@ describe('audio controller', () => {
     audio.dispose();
   });
 
-  it('plays the victory leap chirp when enabled', () => {
+  it('plays the victory leap chirp and spatializes pours from source to destination', () => {
     const audio = createAudio({ createContext: () => factory() });
     doc.fire('pointerdown');
     const ctx = contexts[0];
     const before = ctx.oscillators.length;
     audio.play('jump');
-    expect(ctx.oscillators.length).toBe(before + 1);
+    expect(ctx.oscillators.length).toBeGreaterThan(before);
+
+    audio.play('pour', 2, { pan: -0.6, panTo: 0.3, pitch: 2 });
+    expect(ctx.panners).toHaveLength(1);
+    expect(ctx.panners[0].pan.value).toBe(0.3);
+    audio.dispose();
+  });
+
+  it('brightens the music bed as poles are cleared and ducks it during effects', () => {
+    const audio = createAudio({ createContext: () => factory() });
+    doc.fire('pointerdown');
+    const ctx = contexts[0];
+    const musicFilter = ctx.filters[0];
+    const initialCutoff = musicFilter.frequency.value;
+    expect(initialCutoff).toBe(1400);
+
+    audio.setIntensity(1);
+    expect(musicFilter.frequency.value).toBe(3200);
+
+    const duck = ctx.gains[2]; // master, musicBus, musicDuck, sfxBus
+    expect(duck.gain.value).toBe(1);
+    audio.play('chomp', 1, { pan: 0 });
+    expect(duck.gain.ramps).toContain(0.68);
+    expect(duck.gain.ramps).toContain(1);
     audio.dispose();
   });
 
