@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createGameState, playMove } from '../src/game/engine';
-import { PROTOTYPE_LEVELS } from '../src/game/levels';
-import { applyPour, isDonutHidden, revealMoveableTopRuns } from '../src/game/rules';
+import { buildAnimationState, createGameState, playMove } from '../src/game/engine';
+import { LEVELS, PROTOTYPE_LEVELS } from '../src/game/levels';
+import { applyPour, canPour, isDonutHidden, revealMoveableTopRuns } from '../src/game/rules';
 import { solve } from '../src/game/solver';
 import type { BoardState, LevelDef } from '../src/game/types';
 import { renderBoard } from '../src/ui/renderBoard';
@@ -105,6 +105,55 @@ describe('hidden stacks (per-stack hidden donuts)', () => {
     };
     const next = revealMoveableTopRuns(state);
     expect(isDonutHidden(next, 0, 1)).toBe(false); // top 1 can pour to empty stack 2
+  });
+
+  it('renders newly revealed runs during the move animation, not as stale "?"', () => {
+    // proto-36 move 2->3 exposes a moveable hidden top run that used to stay '?' mid-animation.
+    const def = LEVELS.find((l) => l.id === 'proto-36')!;
+    const start = createGameState(def);
+    const poured = applyPour(start, 2, 3);
+    const result = playMove(start, 2, 3);
+    const animated = buildAnimationState(poured.state, result);
+
+    expect(isDonutHidden(poured.state, 2, 2)).toBe(true);
+    expect(isDonutHidden(animated, 2, 2)).toBe(false);
+    expect((renderBoard(animated, null).match(/is-hidden/g) ?? []).length)
+      .toBe((renderBoard(result.state, null).match(/is-hidden/g) ?? []).length);
+  });
+
+  it('shows a cleared pole fully during its flight even if it contained hidden donuts', () => {
+    const state: BoardState = {
+      capacity: 3,
+      poles: [[0, 0], [0], []],
+      hidden: [[false, false], [true], []],
+    };
+    const poured = applyPour(state, 1, 0);
+    const result = playMove(state, 1, 0);
+    const animated = buildAnimationState(poured.state, result);
+
+    expect(result.clearedPoles).toEqual([0]);
+    expect(isDonutHidden(poured.state, 0, 2)).toBe(true);
+    expect(animated.poles[0]).toEqual([0, 0, 0]);
+    expect(renderBoard(animated, null)).not.toContain('is-hidden');
+  });
+
+  it('keeps animation-frame hidden flags in sync across legal moves of all hidden levels', () => {
+    for (const def of LEVELS.filter((l) => (l.hiddenStacks?.length ?? 0) > 0)) {
+      const start = createGameState(def);
+      for (let from = 0; from < start.poles.length; from++) {
+        for (let to = 0; to < start.poles.length; to++) {
+          if (!canPour(start, from, to)) continue;
+          const poured = applyPour(start, from, to);
+          const result = playMove(start, from, to);
+          const animated = buildAnimationState(poured.state, result);
+          for (let p = 0; p < result.state.poles.length; p++) {
+            if (result.clearedPoles.includes(p)) continue;
+            expect(animated.hidden?.[p], `${def.id} ${from}->${to} pole ${p}`)
+              .toEqual(result.state.hidden?.[p]);
+          }
+        }
+      }
+    }
   });
 
   it('unhides as needed during playthroughs of curated hidden-stack levels', () => {

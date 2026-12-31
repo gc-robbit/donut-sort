@@ -45,6 +45,22 @@ export function playMove(state: BoardState, from: number, to: number): MoveResul
   };
 }
 
+/**
+ * Intermediate state for move animations: uses the final revealed hidden flags
+ * (so newly moveable top runs are never shown as '?'), while keeping cleared or
+ * leftover empty poles visible for their flights into the monster.
+ */
+export function buildAnimationState(pouredState: BoardState, result: MoveResult): BoardState {
+  const cleared = new Set(result.clearedPoles);
+  return {
+    ...result.state,
+    poles: result.state.poles.map((pole, index) =>
+      cleared.has(index) ? pouredState.poles[index] : pole,
+    ),
+    disabledPoles: pouredState.disabledPoles,
+  };
+}
+
 /** Determine the game status after a move. */
 export function resolveStatus(state: BoardState): GameStatus {
   if (isWin(state)) return 'won';

@@ -1,4 +1,4 @@
-import { createGameState, playMove } from '../game/engine';
+import { buildAnimationState, createGameState, playMove } from '../game/engine';
 import { LEVELS } from '../game/levels';
 import { applyPour, getPourCount, getTopRun, isPoleDisabled } from '../game/rules';
 import type { BoardState, GameStatus, MoveResult } from '../game/types';
@@ -257,7 +257,7 @@ export function mountApp(root: HTMLDivElement): void {
     updateSelectionVisuals();
 
     try {
-      await runMoveAnimation(poured.state, result);
+      await runMoveAnimation(buildAnimationState(poured.state, result), result);
     } finally {
       animating = false;
     }
