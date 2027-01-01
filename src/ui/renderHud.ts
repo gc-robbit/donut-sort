@@ -25,7 +25,12 @@ export function renderHud(_levelNumber: number, _totalLevels: number, _status: G
       <div class="controls">
         <button type="button" id="howto-btn" class="howto-btn" aria-label="How to play" title="How to play">?</button>
         <button type="button" id="audio-btn" class="audio-btn" aria-pressed="${audioEnabled}" aria-label="${audioLabel}">${audioEnabled ? '🔊' : '🔇'}</button>
-        <button type="button" id="retry-btn">Retry</button>
+        <button type="button" id="retry-btn" class="retry-btn" aria-label="Retry level" title="Retry level">
+          <svg class="retry-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+        </button>
         <button type="button" id="levels-btn">Levels</button>
       </div>
     </header>
