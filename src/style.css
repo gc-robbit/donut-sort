@@ -343,12 +343,12 @@ button:active {
 .donut.color-7 { --icing: #c98a5b; }
 
 .donut.is-hidden {
-  /* Keep the pole hidden by making the donut read as solid but unknown. */
-  filter: saturate(0.12) brightness(0.96) contrast(0.92) drop-shadow(0 3px 0 rgba(92, 50, 25, 0.12));
+  /* Keep the pole hidden: fully neutral grey, solid but unknown. */
+  filter: saturate(0) brightness(0.96) contrast(0.92) drop-shadow(0 3px 0 rgba(92, 50, 25, 0.12));
 }
 
 .donut.is-hidden.is-lifted {
-  filter: saturate(0.12) brightness(0.96) contrast(0.92) drop-shadow(0 7px 0 rgba(92, 50, 25, 0.14)) drop-shadow(0 10px 10px rgba(92, 50, 25, 0.16));
+  filter: saturate(0) brightness(0.96) contrast(0.92) drop-shadow(0 7px 0 rgba(92, 50, 25, 0.14)) drop-shadow(0 10px 10px rgba(92, 50, 25, 0.16));
 }
 
 .table {

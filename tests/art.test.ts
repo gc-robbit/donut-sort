@@ -13,6 +13,8 @@ describe('phase 2 SVG donut sprites and expressive monster', () => {
     // Every flavor has its own topping geometry (no duplicate topping markup).
     const toppings = sprites.match(/<g (?:stroke|fill)[^>]*>[\s\S]*?<\/g>/g) ?? [];
     expect(new Set(toppings).size).toBe(8);
+    // Dough silhouette has no contrasting outline stroke.
+    expect(sprites).toContain('<rect x="2" y="3" width="116" height="42" rx="21" fill="url(#donut-dough)"/>');
   });
 
   it('renders hidden donuts as foggy silhouettes (no "?") while keeping visible <use> hooks', () => {

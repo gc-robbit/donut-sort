@@ -84,7 +84,7 @@ export function renderDonutSprites(): string {
       <path id="donut-icing" d="${ICING_PATH}"/>
       <clipPath id="donut-icing-clip"><path d="${ICING_PATH}"/></clipPath>
       <g id="donut-base">
-        <rect x="2" y="3" width="116" height="42" rx="21" fill="url(#donut-dough)" stroke="#a66b3a" stroke-width="2.4"/>
+        <rect x="2" y="3" width="116" height="42" rx="21" fill="url(#donut-dough)"/>
         <ellipse cx="60" cy="42" rx="50" ry="2.5" fill="rgba(150,90,45,0.16)"/>
       </g>
       <symbol id="donut-hidden" viewBox="0 0 120 48">
