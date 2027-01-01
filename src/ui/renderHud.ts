@@ -1,14 +1,30 @@
 import type { GameStatus } from '../game/types';
 
+export function formatLevelLabel(levelNumber: number, totalLevels: number, status: GameStatus): string {
+  if (status === 'won') return 'Level complete!';
+  if (status === 'stuck') return 'No moves left';
+  return `Level ${levelNumber} / ${totalLevels}`;
+}
+
 export function renderHud(levelNumber: number, totalLevels: number, status: GameStatus, audioEnabled = true): string {
-  const heading = status === 'won' ? 'Level complete!' : status === 'stuck' ? 'No moves left' : `Level ${levelNumber} / ${totalLevels}`;
+  // levelLabel is rendered in the game card (top-right) to keep the header focused on branding.
+  void levelNumber;
+  void totalLevels;
+  void status;
   const audioLabel = audioEnabled ? 'Mute music and sounds' : 'Unmute music and sounds';
 
   return `
     <header class="hud">
-      <div class="title-wrap">
-        <h1>Donut Sort</h1>
-        <p id="level-label">${heading}</p>
+      <div class="title-wrap" aria-label="Donut Sort">
+        <div class="title-badge" aria-hidden="true">
+          <svg class="title-donut" viewBox="0 0 120 48" focusable="false">
+            <use href="#donut-0"></use>
+          </svg>
+        </div>
+        <div class="title-lockup">
+          <p class="title-kicker">The Cozy Bakery Puzzle</p>
+          <h1 class="game-title"><span class="title-word">Donut</span><span class="title-word title-word-sort">Sort</span></h1>
+        </div>
       </div>
       <div class="controls">
         <button type="button" id="howto-btn" class="howto-btn" aria-label="How to play" title="How to play">?</button>

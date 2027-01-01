@@ -79,15 +79,63 @@ button:active {
   text-align: center;
 }
 
-.title-wrap h1 {
-  margin: 0;
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  line-height: 1.1;
+.title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.title-wrap p {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
+.title-badge {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #fff7ed, #f8dfc0);
+  border: 1px solid #ecd2b4;
+  box-shadow: 0 8px 16px rgba(90, 55, 30, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transform: rotate(-8deg);
+}
+
+.title-donut {
+  width: 54px;
+  height: 28px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 0 rgba(92, 50, 25, 0.12));
+}
+
+.title-lockup {
+  text-align: left;
+}
+
+.title-kicker {
+  margin: 0 0 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9a6b57;
+}
+
+.game-title {
+  margin: 0;
+  font-size: clamp(2rem, 4.8vw, 3.2rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  display: flex;
+  gap: 0.22em;
+  align-items: baseline;
+}
+
+.title-word {
+  color: #5b3428;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.75), 0 5px 14px rgba(90, 55, 30, 0.1);
+}
+
+.title-word-sort {
+  color: #d95f86;
 }
 
 .controls {
@@ -123,11 +171,35 @@ button:active {
   box-shadow: 0 12px 32px rgba(90, 55, 30, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
+.board-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.65rem;
+}
+
 .status {
+  flex: 1;
   min-height: 1.5rem;
-  margin: 0 0 0.75rem;
+  margin: 0;
   color: var(--muted);
-  text-align: center;
+  text-align: left;
+}
+
+.level-pill {
+  margin: 0;
+  flex: 0 0 auto;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #7a4a3a;
+  background: rgba(255, 249, 242, 0.95);
+  border: 1px solid #ecd7c3;
+  box-shadow: 0 4px 10px rgba(90, 55, 30, 0.06);
+  white-space: nowrap;
 }
 
 /* Derived from --capacity (set by renderBoard) so slot lines track the rules. */
@@ -595,17 +667,45 @@ button:active {
     gap: 0.75rem;
   }
 
-  .title-wrap h1 {
-    font-size: 1.5rem;
+  .title-wrap {
+    gap: 0.55rem;
+  }
+
+  .title-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+  }
+
+  .title-donut {
+    width: 44px;
+    height: 24px;
+  }
+
+  .title-kicker {
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+  }
+
+  .game-title {
+    font-size: 1.8rem;
   }
 
   .game-shell {
     padding: 0.75rem;
   }
 
-  .status {
+  .board-topbar {
     margin-bottom: 0.5rem;
+  }
+
+  .status {
     font-size: 0.9rem;
+  }
+
+  .level-pill {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.78rem;
   }
 
   .board {

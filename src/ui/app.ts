@@ -5,7 +5,7 @@ import type { BoardState, GameStatus, MoveResult } from '../game/types';
 import { animateClear, animatePour, animateVictory, clearTransientEffects, prefersReducedMotion, triggerCaneWobble } from './animations';
 import { createAudio } from './audio';
 import { renderBoard } from './renderBoard';
-import { renderHud, renderMonster } from './renderHud';
+import { formatLevelLabel, renderHud, renderMonster } from './renderHud';
 import { renderOverlay, type OverlayKind } from './renderOverlay';
 import { renderDonutSprites } from './renderSprites';
 import { isLevelUnlocked, loadProgress, saveProgress, withCompletedLevel, withLastLevel } from './storage';
@@ -35,7 +35,10 @@ export function mountApp(root: HTMLDivElement): void {
     <main class="app">
       <div id="hud-slot"></div>
       <section class="game-shell" aria-label="Game board">
-        <p class="status" id="status" role="status"></p>
+        <div class="board-topbar">
+          <p class="status" id="status" role="status"></p>
+          <p class="level-pill" id="level-label"></p>
+        </div>
         <div id="board-slot"></div>
         <div id="table-slot"></div>
       </section>
@@ -48,6 +51,7 @@ export function mountApp(root: HTMLDivElement): void {
   const tableSlot = root.querySelector<HTMLDivElement>('#table-slot')!;
   const overlaySlot = root.querySelector<HTMLDivElement>('#overlay-slot')!;
   const statusEl = root.querySelector<HTMLParagraphElement>('#status')!;
+  const levelLabel = root.querySelector<HTMLParagraphElement>('#level-label')!;
   const shell = root.querySelector<HTMLElement>('.game-shell')!;
 
   /** Keep the monster's gaze and belly in sync with the current board. */
@@ -92,6 +96,7 @@ export function mountApp(root: HTMLDivElement): void {
       isLastLevel: levelIndex === LEVELS.length - 1,
     });
     statusEl.textContent = statusMessage;
+    levelLabel.textContent = formatLevelLabel(levelIndex + 1, LEVELS.length, gameStatus);
     setControlsDisabled(animating);
     bindOverlayButtons();
 
@@ -257,6 +262,7 @@ export function mountApp(root: HTMLDivElement): void {
     if (gameStatus !== 'playing') {
       statusMessage = gameStatus === 'stuck' ? 'No legal moves left — press Retry.' : '';
       statusEl.textContent = statusMessage;
+    levelLabel.textContent = formatLevelLabel(levelIndex + 1, LEVELS.length, gameStatus);
       updateSelectionVisuals();
       return;
     }
@@ -267,6 +273,7 @@ export function mountApp(root: HTMLDivElement): void {
         audio.play('invalid', 1, { pan: polePan(index) });
         statusMessage = 'That pole is empty — pick a pole with donuts.';
         statusEl.textContent = statusMessage;
+    levelLabel.textContent = formatLevelLabel(levelIndex + 1, LEVELS.length, gameStatus);
         updateSelectionVisuals();
         return;
       }
@@ -294,6 +301,7 @@ export function mountApp(root: HTMLDivElement): void {
       invalidPole = index;
       statusMessage = 'Can’t pour there — try an empty pole or a matching top donut.';
       statusEl.textContent = statusMessage;
+    levelLabel.textContent = formatLevelLabel(levelIndex + 1, LEVELS.length, gameStatus);
       updateSelectionVisuals();
       return;
     }
