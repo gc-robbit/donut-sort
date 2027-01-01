@@ -267,16 +267,11 @@ button:active {
 .donut.color-7 { --icing: #c98a5b; }
 
 .donut.is-hidden {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e9dfd7;
-  border: 2px dashed rgba(90, 65, 50, 0.4);
-  color: var(--muted);
-  font-weight: 800;
-  font-size: 1rem;
-  line-height: 1;
-  box-shadow: 0 3px 0 rgba(92, 50, 25, 0.12);
+  filter: saturate(0) brightness(1.04) opacity(0.52) drop-shadow(0 2px 0 rgba(92, 50, 25, 0.08));
+}
+
+.donut.is-hidden.is-lifted {
+  filter: saturate(0) brightness(1.04) opacity(0.62) drop-shadow(0 7px 0 rgba(92, 50, 25, 0.1)) drop-shadow(0 10px 10px rgba(92, 50, 25, 0.12));
 }
 
 .table {

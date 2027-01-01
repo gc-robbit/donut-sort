@@ -15,13 +15,15 @@ describe('phase 2 SVG donut sprites and expressive monster', () => {
     expect(new Set(toppings).size).toBe(8);
   });
 
-  it('renders visible donuts via <use> while keeping existing hooks and hidden "?"', () => {
+  it('renders hidden donuts as foggy silhouettes (no "?") while keeping visible <use> hooks', () => {
     const html = renderBoard({ capacity: 4, poles: [[0, 7], [3]], hidden: [[true, false], [false]] }, null);
-    expect(html).toContain('class="donut is-hidden" aria-label="Hidden donut">?</div>');
+    expect(html).toContain('class="donut is-hidden" aria-label="Hidden donut">');
+    expect(html).not.toContain('>?</div>');
+    expect(html).toContain('<use href="#donut-hidden"/>');
     expect(html).toContain('class="donut color-7"');
     expect(html).toContain('<svg class="donut-art" viewBox="0 0 120 48" aria-hidden="true"><use href="#donut-7"/></svg>');
     expect(html).toContain('<use href="#donut-3"/>');
-    expect((html.match(/<use href="#donut-/g) ?? []).length).toBe(2);
+    expect((html.match(/<use href="#donut-hidden"/g) ?? []).length).toBe(1);
   });
 
   it('keeps SVG hooks for eye tracking, idle blink, cheek puff, and belly plump', () => {

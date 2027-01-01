@@ -45,7 +45,8 @@ function renderPole(state: BoardState, pole: Pole, index: number, liftedRun: Top
 function renderDonut(type: DonutType, lifted: boolean, visible: boolean): string {
   if (!visible) {
     const classes = ['donut', 'is-hidden', lifted ? 'is-lifted' : ''].filter(Boolean).join(' ');
-    return `<div class="${classes}" aria-label="Hidden donut">?</div>`;
+    // Keep the donut silhouette so hidden stacks read as unknown donuts, not placeholders.
+    return `<div class="${classes}" aria-label="Hidden donut"><svg class="donut-art" viewBox="0 0 120 48" aria-hidden="true"><use href="#donut-hidden"/></svg></div>`;
   }
 
   const flavor = type % 8;
