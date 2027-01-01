@@ -6,9 +6,9 @@ import { animateClear, animatePour, animateVictory, clearTransientEffects, prefe
 import { createAudio } from './audio';
 import { renderBoard } from './renderBoard';
 import { formatLevelLabel, renderHud, renderMonster } from './renderHud';
-import { renderOverlay, type OverlayKind } from './renderOverlay';
+import { LEVELS_PER_PAGE, renderOverlay, type OverlayKind } from './renderOverlay';
 import { renderDonutSprites } from './renderSprites';
-import { isLevelUnlocked, loadProgress, saveProgress, withCompletedLevel, withLastLevel } from './storage';
+import { createCompletedSet, isLevelUnlocked, loadProgress, saveProgress, withCompletedLevel, withLastLevel } from './storage';
 
 export function mountApp(root: HTMLDivElement): void {
   const levelIds = LEVELS.map((level) => level.id);
@@ -24,6 +24,7 @@ export function mountApp(root: HTMLDivElement): void {
   let animating = false;
   let overlay: OverlayKind = 'none';
   let overlayBeforeHowto: OverlayKind = 'none';
+  let levelPage = 0;
   let statusMessage = '';
   let loadToken = 0;
   let eatenDonuts = 0;
@@ -87,18 +88,25 @@ export function mountApp(root: HTMLDivElement): void {
     boardSlot.innerHTML = renderBoard(state, selectedPole, invalidPole);
     tableSlot.innerHTML = renderMonster(false, gameStatus === 'won');
     syncMonsterVisuals();
+    const completed = createCompletedSet(progress);
     overlaySlot.innerHTML = renderOverlay({
       kind: overlay,
       levelIds,
       completedLevelIds: progress.completedLevelIds,
-      unlockedIndexes: levelIds.map((_, index) => isLevelUnlocked(progress, index, levelIds)),
+      isUnlocked: (index) => isLevelUnlocked(progress, index, levelIds, completed),
       currentLevelIndex: levelIndex,
       isLastLevel: levelIndex === LEVELS.length - 1,
+      levelPage,
     });
     statusEl.textContent = statusMessage;
     levelLabel.textContent = formatLevelLabel(levelIndex + 1, LEVELS.length, gameStatus);
     setControlsDisabled(animating);
-    bindOverlayButtons();
+    bindOverlayButtons(completed);
+
+    if (overlay === 'levels') {
+      // Reveal the current level on small screens when a chapter page scrolls.
+      overlaySlot.querySelector<HTMLElement>('.level-btn.is-current')?.scrollIntoView({ block: 'nearest' });
+    }
 
     hudSlot.querySelector<HTMLButtonElement>('#audio-btn')?.addEventListener('click', () => {
       // Update in place so toggling mid-animation doesn't reset the board DOM.
@@ -116,10 +124,13 @@ export function mountApp(root: HTMLDivElement): void {
       render();
     });
     hudSlot.querySelector<HTMLButtonElement>('#retry-btn')?.addEventListener('click', resetLevel);
-    hudSlot.querySelector<HTMLButtonElement>('#levels-btn')?.addEventListener('click', () => {
-      overlay = 'levels';
-      render();
-    });
+    hudSlot.querySelector<HTMLButtonElement>('#levels-btn')?.addEventListener('click', openLevels);
+  }
+
+  function openLevels(): void {
+    levelPage = Math.floor(levelIndex / LEVELS_PER_PAGE);
+    overlay = 'levels';
+    render();
   }
 
   function setControlsDisabled(disabled: boolean): void {
@@ -128,7 +139,7 @@ export function mountApp(root: HTMLDivElement): void {
     });
   }
 
-  function bindOverlayButtons(): void {
+  function bindOverlayButtons(completed: ReadonlySet<string>): void {
     overlaySlot.querySelector<HTMLButtonElement>('#close-overlay-btn')?.addEventListener('click', () => {
       overlay = overlay === 'howto'
         ? overlayBeforeHowto
@@ -139,14 +150,19 @@ export function mountApp(root: HTMLDivElement): void {
       loadLevel(levelIndex + 1);
     });
     overlaySlot.querySelector<HTMLButtonElement>('#retry-overlay-btn')?.addEventListener('click', resetLevel);
-    overlaySlot.querySelector<HTMLButtonElement>('#levels-overlay-btn')?.addEventListener('click', () => {
-      overlay = 'levels';
+    overlaySlot.querySelector<HTMLButtonElement>('#levels-overlay-btn')?.addEventListener('click', openLevels);
+    overlaySlot.querySelector<HTMLButtonElement>('#levels-prev-btn')?.addEventListener('click', () => {
+      levelPage = Math.max(0, levelPage - 1);
+      render();
+    });
+    overlaySlot.querySelector<HTMLButtonElement>('#levels-next-btn')?.addEventListener('click', () => {
+      levelPage++;
       render();
     });
     overlaySlot.querySelectorAll<HTMLButtonElement>('.level-btn[data-level-index]').forEach((button) => {
       button.addEventListener('click', () => {
         const index = Number(button.dataset.levelIndex);
-        if (isLevelUnlocked(progress, index, levelIds)) loadLevel(index);
+        if (isLevelUnlocked(progress, index, levelIds, completed)) loadLevel(index);
       });
     });
   }

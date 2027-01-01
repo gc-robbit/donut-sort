@@ -585,7 +585,9 @@ button:active {
   z-index: 50;
   display: flex;
   align-items: center;
+  align-items: safe center;
   justify-content: center;
+  overflow-y: auto;
   padding: 1rem;
   background: rgba(61, 43, 36, 0.42);
   backdrop-filter: blur(2px);
@@ -635,17 +637,76 @@ button:active {
   border-color: #f2769d;
 }
 
+.levels-card {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 620px);
+  max-height: min(90dvh, 620px);
+}
+
+.levels-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.levels-header h2 {
+  margin-bottom: 0.35rem;
+}
+
+.levels-progress {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.level-grid-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.2rem;
+}
+
 .level-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.5rem;
-  margin: 1rem 0 1.25rem;
 }
 
 .level-btn {
   min-height: 48px;
   padding: 0.5rem;
   font-weight: 700;
+}
+
+.level-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.pager-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.level-page-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
 }
 
 .level-btn:disabled {
@@ -710,6 +771,27 @@ button:active {
 
   .game-shell {
     padding: 0.75rem;
+  }
+
+  .overlay {
+    padding: 0.5rem;
+  }
+
+  .overlay-card {
+    padding: 1rem;
+    border-radius: 18px;
+  }
+
+  .levels-card {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .level-grid {
+    gap: 0.4rem;
+  }
+
+  .level-btn {
+    min-height: 44px;
   }
 
   .board-topbar {

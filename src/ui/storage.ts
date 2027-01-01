@@ -47,6 +47,11 @@ export function saveAudioEnabled(enabled: boolean): void {
   }
 }
 
+/** Build an O(1) completion lookup for large level packs. */
+export function createCompletedSet(progress: Progress): ReadonlySet<string> {
+  return new Set(progress.completedLevelIds);
+}
+
 export function withCompletedLevel(progress: Progress, levelId: string): Progress {
   if (progress.completedLevelIds.includes(levelId)) return progress;
   return {
@@ -59,10 +64,15 @@ export function withLastLevel(progress: Progress, levelId: string): Progress {
   return { ...progress, lastLevelId: levelId };
 }
 
-export function isLevelUnlocked(progress: Progress, index: number, levelIds: readonly string[]): boolean {
+export function isLevelUnlocked(
+  progress: Progress,
+  index: number,
+  levelIds: readonly string[],
+  completed: ReadonlySet<string> = createCompletedSet(progress),
+): boolean {
   if (index === 0) return true;
   const previousId = levelIds[index - 1];
-  return previousId !== undefined && progress.completedLevelIds.includes(previousId);
+  return previousId !== undefined && completed.has(previousId);
 }
 
 function isProgress(value: unknown): value is Progress {

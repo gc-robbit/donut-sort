@@ -6,7 +6,7 @@ const BASE: OverlayContext = {
   kind: 'none',
   levelIds: ['l1'],
   completedLevelIds: [],
-  unlockedIndexes: [true],
+  isUnlocked: () => true,
   currentLevelIndex: 0,
   isLastLevel: false,
 };
@@ -51,5 +51,44 @@ describe('how to play and overlay copy', () => {
     const stuck = renderOverlay({ ...BASE, kind: 'stuck' });
     expect(stuck).toContain('<h2>No moves left</h2>');
     expect(stuck).toContain('no legal pours left');
+  });
+
+  it('paginates and scrolls the level selector for large level packs', () => {
+    const levelIds = Array.from({ length: 1234 }, (_, i) => `l${i}`);
+    const ctx: OverlayContext = {
+      ...BASE,
+      kind: 'levels',
+      levelIds,
+      completedLevelIds: levelIds.slice(0, 12),
+      isUnlocked: (index) => index === 0 || ctx.completedLevelIds.includes(levelIds[index - 1]),
+      currentLevelIndex: 60,
+      levelPage: 1,
+    };
+    const html = renderOverlay(ctx);
+
+    expect(html).toContain('class="overlay-card levels-card"');
+    expect(html).toContain('class="level-grid-scroll"');
+    expect(html).toContain('12 / 1234 complete');
+    expect(html).toContain('Page 2 / 25');
+    // Only the current 50-level chapter is in the DOM.
+    expect((html.match(/data-level-index="/g) ?? []).length).toBe(50);
+    expect(html).toContain('data-level-index="50"');
+    expect(html).not.toContain('data-level-index="49"');
+    expect(html).toContain('data-level-index="99"');
+    expect(html).not.toContain('data-level-index="100"');
+    expect(html).toContain('id="levels-prev-btn"');
+    expect(html).toContain('id="levels-next-btn"');
+    expect(html).toContain('class="level-btn is-current" data-level-index="60"');
+
+    const firstPage = renderOverlay({ ...ctx, levelPage: 0 });
+    expect(firstPage).toContain('id="levels-prev-btn" class="pager-btn" aria-label="Previous levels" title="Previous levels" disabled');
+    expect(firstPage).toContain('data-level-index="0"');
+    expect(firstPage).not.toContain('data-level-index="50"');
+
+    const lastPage = renderOverlay({ ...ctx, levelPage: 24 });
+    expect(lastPage).toContain('id="levels-next-btn" class="pager-btn" aria-label="Next levels" title="Next levels" disabled');
+    expect(lastPage).toContain('data-level-index="1200"');
+    expect(lastPage).toContain('data-level-index="1233"');
+    expect(lastPage).not.toContain('data-level-index="1199"');
   });
 });
