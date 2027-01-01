@@ -89,12 +89,12 @@ describe('hidden stacks (per-stack hidden donuts)', () => {
     expect(poured.hidden?.[0]).toEqual([true]);
     expect(poured.hidden?.[2]).toEqual([false, false]);
 
-    // Stack 1 clears into a retired spacer (no new parking space), so stack 0's
-    // remaining hidden donut stays hidden and cannot be poured anywhere.
+    // Pouring off stack 0 uncovers its top hidden donut, so it reveals even
+    // though it cannot be poured anywhere; stack 1 clears into a retired spacer.
     const moved = playMove(start, 0, 2).state;
     expect(moved.poles).toEqual([[2], [], [1, 1]]);
     expect(moved.disabledPoles).toEqual([false, true, false]);
-    expect(isDonutHidden(moved, 0, 0)).toBe(true);
+    expect(isDonutHidden(moved, 0, 0)).toBe(false);
   });
 
   it('reveals a hidden top run in an explicit board state via revealMoveableTopRuns', () => {
@@ -154,6 +154,24 @@ describe('hidden stacks (per-stack hidden donuts)', () => {
         }
       }
     }
+  });
+
+  it('reveals the newly uncovered top donut even when not moveable (level 44)', () => {
+    // Level 44 (proto-15): pole 5 is hidden [?, ?, ?, purple]; moving the purple
+    // donut to pole 8 uncovers a non-moveable top donut that must still reveal.
+    const def = LEVELS[43];
+    expect(def.id).toBe('proto-15');
+    const start = createGameState(def);
+    expect(start.poles[4]).toEqual([0, 3, 0, 4]);
+    expect(start.hidden?.[4]).toEqual([true, true, true, false]);
+
+    const result = playMove(start, 4, 7);
+    expect(result.state.poles[4]).toEqual([0, 3, 0]);
+    expect(result.state.hidden?.[4]).toEqual([true, true, false]);
+    expect(renderBoard(result.state, null)).not.toContain('>?</div>');
+
+    const animated = buildAnimationState(applyPour(start, 4, 7).state, result);
+    expect(animated.hidden?.[4]).toEqual([true, true, false]);
   });
 
   it('reveals a hidden top run when a matching pour can land on it (level 24)', () => {

@@ -1,4 +1,4 @@
-import { applyPour, clearCompletedPoles, getPourCount, hasAnyLegalMove, isWin, retireEmptyPoles, revealAvailableTopRuns, revealTopRun } from './rules';
+import { applyPour, clearCompletedPoles, getPourCount, hasAnyLegalMove, isWin, retireEmptyPoles, revealAvailableTopRuns, revealExposedTopDonut, revealTopRun } from './rules';
 import type { BoardState, GameStatus, LevelDef, MoveResult } from './types';
 
 /** Create a fresh game state from a level definition. */
@@ -27,7 +27,10 @@ export function playMove(state: BoardState, from: number, to: number): MoveResul
   const cleared = clearCompletedPoles(poured.state);
   // A successful pour proves the destination's top run type, even if that run
   // is not yet moveable out and contains hidden donuts beneath the landed ones.
-  let nextState = revealAvailableTopRuns(revealTopRun(cleared.state, to));
+  // Uncovering the source pole's top donut also reveals it, even when not moveable.
+  let nextState = revealAvailableTopRuns(
+    revealExposedTopDonut(revealTopRun(cleared.state, to), from),
+  );
   let eatenEmptyPoles: readonly number[] = [];
 
   if (isWin(nextState)) {

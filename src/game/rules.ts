@@ -233,6 +233,23 @@ export function revealMoveableTopRuns(state: BoardState): BoardState {
   return { ...state, hidden: anyHidden ? nextHidden : undefined };
 }
 
+/** Permanent reveal of a single newly exposed top donut after donuts are poured off its pole. */
+export function revealExposedTopDonut(state: BoardState, poleIndex: number): BoardState {
+  if (!state.hidden) return state;
+  const pole = state.poles[poleIndex];
+  const flags = state.hidden[poleIndex];
+  if (!pole?.length || !flags?.length) return state;
+
+  const top = pole.length - 1;
+  if (!flags[top]) return state;
+
+  const nextFlags = [...flags];
+  nextFlags[top] = false;
+  const nextHidden = state.hidden.map((row, index) => index === poleIndex ? nextFlags : row);
+  const anyHidden = nextHidden.some((row) => row.some(Boolean));
+  return { ...state, hidden: anyHidden ? nextHidden : undefined };
+}
+
 /** Permanent reveal of the top contiguous same-type run of one pole. */
 export function revealTopRun(state: BoardState, poleIndex: number): BoardState {
   if (!state.hidden) return state;
