@@ -31,7 +31,14 @@ export function renderHud(_levelNumber: number, _totalLevels: number, _status: G
             <path d="M21 3v5h-5"/>
           </svg>
         </button>
-        <button type="button" id="levels-btn">Levels</button>
+        <button type="button" id="levels-btn" class="levels-btn" aria-label="Levels" title="Levels">
+          <svg class="levels-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="7" height="7" rx="1.8"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.8"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.8"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.8"/>
+          </svg>
+        </button>
       </div>
     </header>
   `;

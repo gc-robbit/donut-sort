@@ -153,17 +153,20 @@ button:active {
 
 .audio-btn,
 .howto-btn,
-.retry-btn {
+.retry-btn,
+.levels-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 48px;
   padding: 0.7rem 0.85rem;
   font-size: 1.1rem;
   line-height: 1;
   font-weight: 700;
 }
 
-.retry-icon {
+.retry-icon,
+.levels-icon {
   width: 1.15rem;
   height: 1.15rem;
   display: block;

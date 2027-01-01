@@ -24,6 +24,8 @@ describe('how to play and overlay copy', () => {
     expect(hud).not.toContain('id="level-label"');
     expect(hud).toContain('id="retry-btn" class="retry-btn" aria-label="Retry level" title="Retry level"');
     expect(hud).toContain('<svg class="retry-icon"');
+    expect(hud).toContain('id="levels-btn" class="levels-btn" aria-label="Levels" title="Levels"');
+    expect(hud).toContain('<svg class="levels-icon"');
     expect(formatLevelLabel(1, 50, 'playing')).toBe('Level 1 / 50');
     expect(formatLevelLabel(24, 50, 'won')).toBe('Level complete!');
     expect(formatLevelLabel(24, 50, 'stuck')).toBe('No moves left');
