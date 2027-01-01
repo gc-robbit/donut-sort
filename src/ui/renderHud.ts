@@ -19,7 +19,6 @@ export function renderHud(_levelNumber: number, _totalLevels: number, _status: G
           </svg>
         </div>
         <div class="title-lockup">
-          <p class="title-kicker">The Cozy Bakery Puzzle</p>
           <h1 class="game-title"><span class="title-word">Donut</span> <span class="title-word title-word-sort">Sort</span></h1>
         </div>
       </div>

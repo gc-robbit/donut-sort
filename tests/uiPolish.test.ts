@@ -20,6 +20,7 @@ describe('how to play and overlay copy', () => {
     const hud = renderHud(1, 50, 'playing');
     expect(hud).toContain('<h1 class="game-title"><span class="title-word">Donut</span> <span class="title-word title-word-sort">Sort</span></h1>');
     expect(hud).toContain('<use href="#donut-0"></use>');
+    expect(hud).not.toContain('The Cozy Bakery Puzzle');
     expect(hud).not.toContain('id="level-label"');
     expect(formatLevelLabel(1, 50, 'playing')).toBe('Level 1 / 50');
     expect(formatLevelLabel(24, 50, 'won')).toBe('Level complete!');
