@@ -1,3 +1,12 @@
+/* Self-hosted hand-lettered bakery sign face for the wordmark only (SIL OFL 1.1). */
+@font-face {
+  font-family: 'Knewave';
+  src: url('./assets/fonts/knewave-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-top: #fff8ef;
   --bg-bottom: #f5dcc2;
@@ -121,21 +130,25 @@ button:active {
 
 .game-title {
   margin: 0;
-  font-size: clamp(2rem, 4.8vw, 3.2rem);
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  font-family: 'Knewave', 'Trebuchet MS', sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
   display: flex;
-  gap: 0.22em;
+  gap: 0.24em;
   align-items: baseline;
 }
 
 .title-word {
   color: #5b3428;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.75), 0 5px 14px rgba(90, 55, 30, 0.1);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8), 0 5px 12px rgba(90, 55, 30, 0.12);
 }
 
 .title-word-sort {
   color: #d95f86;
+  transform: rotate(-3deg);
+  display: inline-block;
 }
 
 .controls {
