@@ -6,16 +6,13 @@ export function formatLevelLabel(levelNumber: number, totalLevels: number, statu
   return `Level ${levelNumber} / ${totalLevels}`;
 }
 
-export function renderHud(levelNumber: number, totalLevels: number, status: GameStatus, audioEnabled = true): string {
-  // levelLabel is rendered in the game card (top-right) to keep the header focused on branding.
-  void levelNumber;
-  void totalLevels;
-  void status;
+export function renderHud(_levelNumber: number, _totalLevels: number, _status: GameStatus, audioEnabled = true): string {
+  // The level label lives in the game card (top-right); this header is branding + controls.
   const audioLabel = audioEnabled ? 'Mute music and sounds' : 'Unmute music and sounds';
 
   return `
     <header class="hud">
-      <div class="title-wrap" aria-label="Donut Sort">
+      <div class="title-wrap">
         <div class="title-badge" aria-hidden="true">
           <svg class="title-donut" viewBox="0 0 120 48" focusable="false">
             <use href="#donut-0"></use>
@@ -23,7 +20,7 @@ export function renderHud(levelNumber: number, totalLevels: number, status: Game
         </div>
         <div class="title-lockup">
           <p class="title-kicker">The Cozy Bakery Puzzle</p>
-          <h1 class="game-title"><span class="title-word">Donut</span><span class="title-word title-word-sort">Sort</span></h1>
+          <h1 class="game-title"><span class="title-word">Donut</span> <span class="title-word title-word-sort">Sort</span></h1>
         </div>
       </div>
       <div class="controls">

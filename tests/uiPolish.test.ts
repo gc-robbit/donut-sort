@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderHud } from '../src/ui/renderHud';
+import { formatLevelLabel, renderHud } from '../src/ui/renderHud';
 import { renderOverlay, type OverlayContext } from '../src/ui/renderOverlay';
 
 const BASE: OverlayContext = {
@@ -14,6 +14,16 @@ const BASE: OverlayContext = {
 describe('how to play and overlay copy', () => {
   it('renders a how-to-play button in the HUD', () => {
     expect(renderHud(1, 50, 'playing')).toContain('id="howto-btn"');
+  });
+
+  it('renders the bakery logo title in the HUD and formats the separate level badge', () => {
+    const hud = renderHud(1, 50, 'playing');
+    expect(hud).toContain('<h1 class="game-title"><span class="title-word">Donut</span> <span class="title-word title-word-sort">Sort</span></h1>');
+    expect(hud).toContain('<use href="#donut-0"></use>');
+    expect(hud).not.toContain('id="level-label"');
+    expect(formatLevelLabel(1, 50, 'playing')).toBe('Level 1 / 50');
+    expect(formatLevelLabel(24, 50, 'won')).toBe('Level complete!');
+    expect(formatLevelLabel(24, 50, 'stuck')).toBe('No moves left');
   });
 
   it('explains the core rules in the how-to-play overlay', () => {
